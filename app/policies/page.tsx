@@ -24,7 +24,7 @@ export default function Policies() {
           [
             "privacy",
             "Privacy",
-            "The local demo stores product images, catalogue changes, and trial requests in your browser. A connected store stores submitted trial details in its Convex backend; administrator access is controlled through Clerk. Payment details are not collected by this preview.",
+            "The local demo stores product images, catalogue changes, and trial requests in your browser. A connected store stores submitted trial details in its Convex backend; administrator access uses approved Better Auth accounts. Payment details are not collected by this preview.",
           ],
           [
             "terms",

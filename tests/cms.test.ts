@@ -1,17 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { defineTestApp } from "convex-test";
-import schema from "../convex/schema";
-import * as admin from "../convex/admin";
-import * as catalog from "../convex/catalog";
-import * as bookings from "../convex/bookings";
+import { backend as app, testSession } from "./backend";
 import { seed } from "../lib/seed";
 import { indiaToday } from "../lib/commerce";
 
-const app = defineTestApp({ schema }).defineModules({
-  admin,
-  catalog,
-  bookings,
-});
 const { api } = app;
 function newProduct(status: "draft" | "active" = "draft") {
   const { id: _id, ...product } = seed.products.find((p) => p.featured)!;
@@ -24,12 +15,12 @@ function newProduct(status: "draft" | "active" = "draft") {
   };
 }
 beforeEach(() => {
-  vi.stubEnv("ADMIN_SUBJECTS", "user_store_owner");
+  vi.stubEnv("ADMIN_SUBJECTS", "");
 });
 describe("Convex CMS authorization and publishing", () => {
   it("connects a registered storage image to a published product", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     await owner.mutation(api.admin.seedCatalog, {});
     const storageId = await t.run((ctx) =>
       ctx.storage.store(
@@ -57,15 +48,14 @@ describe("Convex CMS authorization and publishing", () => {
     await expect(t.mutation(api.admin.uploadUrl, {})).rejects.toThrow(
       "permission",
     );
+    const { client: customer } = await testSession(t, { admin: false });
     await expect(
-      t
-        .withIdentity({ subject: "user_customer" })
-        .mutation(api.admin.saveProduct, { product: newProduct() }),
+      customer.mutation(api.admin.saveProduct, { product: newProduct() }),
     ).rejects.toThrow("permission");
   });
   it("publishes uploaded products immediately, hides drafts, archives and restores", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     await owner.mutation(api.admin.seedCatalog, {});
     const id = await owner.mutation(api.admin.saveProduct, {
       product: newProduct(),
@@ -95,7 +85,7 @@ describe("Convex CMS authorization and publishing", () => {
   });
   it("validates duplicate slugs, stock, image origins and empty images on the server", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     await owner.mutation(api.admin.seedCatalog, {});
     await owner.mutation(api.admin.saveProduct, { product: newProduct() });
     await expect(
@@ -125,7 +115,7 @@ describe("Convex CMS authorization and publishing", () => {
   });
   it("renames categories without losing their product assignments", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     await owner.mutation(api.admin.seedCatalog, {});
     const before = (await owner.query(api.admin.dashboard, {}))!;
     const category = before.categories.find((c) => c.name === "Mood")!;
@@ -155,7 +145,7 @@ describe("Convex CMS authorization and publishing", () => {
 describe("booking reservations", () => {
   it("prevents duplicate slots and conflicting reactivations", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     const date = new Date(`${indiaToday()}T12:00:00Z`);
     date.setUTCDate(date.getUTCDate() + 1);
     const details = {
@@ -190,7 +180,7 @@ describe("booking reservations", () => {
   });
   it("respects the store booking pause and rejects same-day requests", async () => {
     const t = app.createTest();
-    const owner = t.withIdentity({ subject: "user_store_owner" });
+    const { client: owner } = await testSession(t);
     const details = {
       date: indiaToday(),
       time: "11:30 AM",

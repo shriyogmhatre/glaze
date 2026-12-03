@@ -125,6 +125,10 @@
   [data-theme="dark"] .btn:not(.btn-light):not(.btn-outline) {
     color: #20251f;
   }
+  [data-theme="dark"]
+    .btn:not(.btn-light):not(.btn-outline):hover:not(:disabled) {
+    color: white;
+  }
   .font-serif {
     font-family: Georgia, "Times New Roman", serif;
   }

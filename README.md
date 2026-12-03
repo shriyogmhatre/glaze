@@ -1,6 +1,6 @@
 # Glazee
 
-Private source repository: [shriyogmhatre/glaze](https://github.com/shriyogmhatre/glaze).
+Source repository: [shriyogmhatre/glaze](https://github.com/shriyogmhatre/glaze).
 
 Next.js App Router storefront and Convex CMS, recreated from the five screens in the supplied MagicPath canvas. The design calls the brand **Glazee**, so that spelling is preserved. Original artwork, nail photographs, Cormorant Garamond font files, sage palette, rounded cards, and page structure are included locally.
 
@@ -12,10 +12,10 @@ Use **Node.js 24 LTS**. The installed Convex version requires Node 22 or later; 
 nvm install
 nvm use
 npm ci
-npm run dev
+npm run dev -- --port 3001
 ```
 
-Open the Local URL printed by Next.js. The default port is 3000; Next.js chooses another port if it is already occupied.
+Open http://localhost:3001. This fixed origin matches the connected development authentication configuration.
 
 | Route                              | Purpose                                                                                |
 | ---------------------------------- | -------------------------------------------------------------------------------------- |
@@ -38,32 +38,48 @@ Without environment variables, the application runs in **local demo mode**. CMS 
 
 The first uploaded image is the cover. Up to six images are supported. Each image has an editable accessible description. Categories and celebrity posts also support image uploads. Renaming a category updates its assigned products. Trial bookings appear in the admin console and can be confirmed or cancelled.
 
-## Connect Convex and Clerk
+## Convex + Better Auth
 
-The demo and live backends are separate. Connecting the live backend does **not** upload browser demo data or personal information.
+Authentication runs inside Convex using its official Better Auth component. **No separate authentication account is required.** The connected development project is [Glazee in Convex](https://dashboard.convex.dev/t/shriyog-mhatre/glazee/fastidious-sockeye-558). This workspace's ignored `.env.local` already points to it. Use `npm run dev -- --port 3001` and open **http://localhost:3001**; the backend's `SITE_URL` must match this origin exactly.
 
-1. Create a Convex project and Clerk application in your own accounts.
-2. In Clerk, create a JWT template using the **Convex** preset, named `convex`. Copy the issuer URL. Enable the admin sign-in method you want to use; public sign-ups do not grant CMS access.
-3. Copy `.env.example` to `.env.local`.
-4. Run `npm run convex:dev`. Complete the Convex CLI account/project setup. It writes `CONVEX_DEPLOYMENT` and `NEXT_PUBLIC_CONVEX_URL` to `.env.local`.
-5. Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to `.env.local`.
-6. Configure the Convex environment (replace the examples with your own values):
+The local demo and live backends are separate. Connecting Convex does not upload browser demo data or personal information. In connected mode the catalogue comes from Convex, and images go to Convex File Storage.
+
+### Configure a fresh environment
+
+1. Create/sign in to your Convex account. Copy `.env.example` to `.env.local` only on a fresh checkout (do not overwrite an existing configuration).
+2. Run `npm run convex:dev` and select the intended project/deployment. The CLI writes `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL` (`.convex.cloud`) and `NEXT_PUBLIC_CONVEX_SITE_URL` (`.convex.site`). Both public URLs are required for live mode; leaving both blank enables the isolated demo.
+3. Set the backend environment. Generate a unique secret and pipe it directly into the CLI; do not put it in browser variables, command history or Git:
 
 ```sh
-npx convex env set CLERK_JWT_ISSUER_DOMAIN https://your-instance.clerk.accounts.dev
-npx convex env set ADMIN_SUBJECTS user_your_clerk_user_id
+node -e 'process.stdout.write(require("node:crypto").randomBytes(48).toString("base64url"))' | npx convex env set BETTER_AUTH_SECRET
+npx convex env set SITE_URL http://localhost:3001
 ```
 
-For several administrators, use comma-separated Clerk **user IDs**. Keep `ADMIN_SUBJECTS` and the issuer configuration in Convex; never expose admin configuration through `NEXT_PUBLIC_` variables. A Clerk secret key is not needed by this application because server authorization occurs inside Convex.
+4. Provision an administrator through an **internal** action available only to authenticated Convex project operators:
 
-7. Keep `npm run convex:dev` running and restart `npm run dev` in another terminal.
-8. Sign in at `/admin`. On a completely empty catalogue, **Load reference sample content** imports the supplied design examples. Alternatively, create categories first, then add your actual products.
+```sh
+npx convex run provisioning:createAdmin '{"email":"owner@example.com","name":"Store Owner"}'
+```
 
-Every admin query and mutation checks the authenticated subject against the backend allowlist, including upload URL generation and image registration. Client route checks are only presentation. Public catalogue queries return published products, categories, posts and the announcement; customer booking details and drafts are excluded.
+It returns a Better Auth `userId` and a setup URL expiring in 30 minutes. Treat the URL as a credential and give it only to the intended administrator. They open the URL and choose their own password (at least 12 characters). The generated temporary password is never returned. Running the action again for an existing account issues a new reset link; it does not immediately change their password.
 
-The checked-in `_generated` bootstrap bindings allow local development without an account. `convex.json` selects TypeScript code generation; `convex dev` regenerates the same files from your project. Commit regenerated bindings when connecting your deployment.
+5. Approve that returned **Better Auth user ID** (not an email address):
 
-References: [Convex + Next.js](https://docs.convex.dev/client/nextjs/app-router), [Clerk integration](https://docs.convex.dev/auth/clerk).
+```sh
+npx convex env set ADMIN_SUBJECTS returned_user_id
+```
+
+For several administrators use comma-separated user IDs, retaining existing IDs when adding someone. Removing an ID revokes CMS access. Keep the allowlist in Convex. Public registration is disabled. Every admin query and mutation validates the current session, expiry, session-to-user binding and allowlist, including signed upload URL generation and file registration. Signing out or resetting a password revokes the session; cookies alone cannot grant catalogue access.
+
+6. Restart Next.js with `npm run dev -- --port 3001`, open `/admin`, and sign in. On an empty catalogue, **Load reference sample content** imports the supplied design examples. Alternatively create categories, then actual products. Published changes appear automatically on the public pages through Convex subscriptions. Drafts and customer booking details remain private.
+
+### Password recovery
+
+The operator setup action works without an email service. For self-service password recovery, optionally create a [Resend](https://resend.com) account, verify your sender domain, and set `RESEND_API_KEY` and `AUTH_EMAIL_FROM` in Convex. Configure a verified sender such as `Glazee Studio <studio@your-domain.com>`. Until both values are set, the reset-email form is disabled and directs administrators to the owner. Reset links expire after 30 minutes and invalidate old sessions. Sign-in attempts are limited to five per minute per client IP.
+
+Generated Convex bindings and `convex/tsconfig.json` are checked in. `convex dev` regenerates bindings after backend changes; commit those changes. Deployment secrets and account credentials stay out of Git.
+
+References: [Convex Better Auth Next.js integration](https://labs.convex.dev/better-auth/framework-guides/next), [Better Auth email and password](https://better-auth.com/docs/authentication/email-password).
 
 ## Image storage recommendation
 
@@ -100,13 +116,13 @@ Typography is matched to the reference's Cormorant Garamond, serif product/logo 
 npm test
 npm run typecheck
 npm run build
-npm start
+npm start -- --port 3001
 ```
 
-Tests use the in-memory Convex test harness. They cover backend authorization, storage-image attachment, draft/publish/archive/restore visibility, slug uniqueness, image validation, category renaming, booking privacy and slot conflicts, stock-aware cart resolution, coupon expiry and post-discount shipping rules. These tests do not replace a staging check against the client’s actual Convex and Clerk accounts.
+Tests use the in-memory Convex test harness. They cover closed registration, invitations, password reset token reuse, valid/invalid sign-in, expired/revoked/mismatched sessions, backend authorization, storage-image attachment, draft/publish/archive/restore visibility, slug uniqueness, image validation, category renaming, booking privacy and slot conflicts, stock-aware cart resolution, coupon expiry and post-discount shipping rules. Additional live development checks cover Better Auth sign-in and Convex storage; see `QA.md` for their scope.
 
 Browser QA covers desktop and mobile layouts, light/dark themes, image upload processing, persistence, draft visibility, publishing, quick view, bag and coupon errors, booking submission, disabled controls, keyboard focus, Escape dismissal and focus restoration. The native dialog provides focus trapping and an inert background.
 
 See `QA.md` for the final verification record and remaining limits.
 
-For hosting later, deploy this Next.js project to a compatible Node host, set the two public environment variables, deploy Convex functions, and configure the production Clerk instance and Convex admin allowlist. No hosting account or production backend is provisioned by this local project.
+For hosting later, use Vercel or another compatible Node host. Create a separate Convex production deployment, deploy with `npx convex deploy`, set both public URLs in the host, and configure a unique production `BETTER_AUTH_SECRET`, the real HTTPS domain as `SITE_URL`, and production admin user IDs. Provision the owner in that deployment. Preview domains need their own matching auth origin/backend configuration. The connected deployment here is development; production hosting and production credentials are not configured.

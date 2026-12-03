@@ -1,15 +1,14 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { getSessionUser } from "./auth";
 
 export async function isAdmin(ctx: QueryCtx | MutationCtx) {
-  const identity = await ctx.auth.getUserIdentity();
+  const user = await getSessionUser(ctx);
   const allowed = (process.env.ADMIN_SUBJECTS ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  return identity && allowed.includes(identity.subject)
-    ? identity.subject
-    : null;
+  return user && allowed.includes(user._id) ? user._id : null;
 }
 export async function requireAdmin(ctx: QueryCtx | MutationCtx) {
   const subject = await isAdmin(ctx);

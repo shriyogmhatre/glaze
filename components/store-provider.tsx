@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
-import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
+import { authClient } from "@/lib/auth-client";
 import { ConvexReactClient, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { seed } from "@/lib/seed";
@@ -47,25 +47,23 @@ export const useStore = () => {
   return store;
 };
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
-const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const convexSiteUrl = process.env.NEXT_PUBLIC_CONVEX_SITE_URL;
 const convex = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
 export function Providers({ children }: { children: ReactNode }) {
-  if (convex && clerkKey)
+  if (convex && convexSiteUrl)
     return (
-      <ClerkProvider publishableKey={clerkKey}>
-        <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-          <LiveStore>{children}</LiveStore>
-        </ConvexProviderWithClerk>
-      </ClerkProvider>
+      <ConvexBetterAuthProvider client={convex} authClient={authClient}>
+        <LiveStore>{children}</LiveStore>
+      </ConvexBetterAuthProvider>
     );
-  if (convexUrl || clerkKey)
+  if (convexUrl || convexSiteUrl)
     return (
       <div className="mx-auto max-w-xl px-6 py-32">
         <h1 className="text-4xl">Finish connecting your store</h1>
         <p className="mt-5">
-          Set both NEXT_PUBLIC_CONVEX_URL and NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-          or leave both blank to use the local demo.
+          Set both NEXT_PUBLIC_CONVEX_URL and NEXT_PUBLIC_CONVEX_SITE_URL, or
+          leave both blank to use the local demo.
         </p>
       </div>
     );

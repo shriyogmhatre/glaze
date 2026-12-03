@@ -4,9 +4,9 @@ Verified locally on 3 December 2026 using Node.js 24 and the optimized Next.js b
 
 ## Automated checks
 
-- `npm run build`: passed; all eight application routes prerender successfully.
+- `npm run build`: passed; all application pages and the dynamic authentication API compile successfully.
 - Strict TypeScript, including unused-local and unused-parameter checks: passed as part of the production build.
-- `npm test`: 12 tests passed in two files.
+- `npm test`: 18 tests passed in three files.
 - Dependency audit: zero known vulnerabilities at verification time. Patched `ws` and `@stablelib/ed25519` transitive versions are pinned through package overrides and the lockfile.
 - Production server smoke test: passed.
 
@@ -30,7 +30,7 @@ The build script uses Next.js's supported Webpack compiler. Turbopack developmen
 
 ## Not verified or connected
 
-- Actual Clerk sign-in, real Convex WebSocket subscriptions and uploads to the client's cloud storage: accounts were intentionally left unconnected. Convex logic was exercised with the in-memory backend harness.
+- Production hosting and production Convex deployment: not configured. The connected cloud deployment is development. The permanent administrator account awaits the owner’s chosen email address.
 - A real payment gateway, payment capture, production order creation, fulfillment, email/SMS, or production hosting: not connected. Checkout explicitly stays a preview.
 - Automated screenshot pixel equality, screen-reader testing, a physical touch device, Safari/Firefox, and every possible network/storage failure were not tested.
 - The about/tutorial/support pages follow the supplied visual language; the canvas did not contain separate designs for them. Store policies are marked as pending final launch content.
@@ -49,7 +49,7 @@ Compared the rendered reference and implementation at desktop breakpoints. Share
 
 The third-party reference preview retained its desktop viewport when a mobile override was requested, so reference mobile sizes were verified against its original responsive CSS classes. The local implementation was directly measured at both 1440px and 375px, with no horizontal page overflow. Font files loaded successfully. [Recorded values](artifacts/typography-headings.json).
 
-Rechecked dark mode, invalid coupon errors, disabled booking navigation, product hover reveal, keyboard focus outlines, and autofocus in the product dialog after the typography changes. Build, typecheck and all 12 tests pass. Cross-browser font rasterization and full pixel equality remain outside the verified scope.
+Rechecked dark mode, invalid coupon errors, disabled booking navigation, product hover reveal, keyboard focus outlines, and autofocus in the product dialog after the typography changes. Build, typecheck and all 18 tests pass. Cross-browser font rasterization and full pixel equality remain outside the verified scope.
 
 ## Updated screenshots
 
@@ -59,3 +59,20 @@ Rechecked dark mode, invalid coupon errors, disabled booking navigation, product
 - [Booking typography](artifacts/booking-typography.jpg)
 
 The temporary local preview servers were stopped after verification. Start the project with `npm run dev` using Node 24. See [README.md](README.md) for account connection and launch steps.
+
+## Convex + Better Auth integration
+
+Connected the separate Glazee development project (`fastidious-sockeye-558`) in the owner’s Convex team. Installed the official Better Auth component, deployed functions with Convex’s TypeScript check enabled, configured the server secret and `SITE_URL`, and generated current API bindings. No secrets are committed.
+
+- Real browser email/password sign-in and cookie-to-Convex JWT exchange: passed. The authenticated admin catalogue loaded from Convex, with working WebSocket subscriptions. Invalid credentials showed a generic error. Sign-out returned to sign-in.
+- Imported the 17 reference products into the empty cloud catalogue. Uploaded an actual JPEG through the browser chooser, verified processing into a 264,886-byte WebP, its stored cloud URL, preview, description and save.
+- Saved the uploaded product as a draft and confirmed it was absent from the public catalogue. Published it through the editor and opened it in the public shop quick view. The Next.js responsive image endpoint returned 200 with WebP. Archived the test product afterward; 17 reference products remain public.
+- Removed the temporary QA administrator’s sessions, credentials and user record; cleared its backend allowlist entry and deleted the local temporary credentials file. Its former token no longer grants admin access. The archived test product is retained, with its image, for recovery.
+- New sign-in/recovery pages checked at 320px, 375px, 768px and 1280px with no horizontal page overflow. Desktop artwork hides on narrow layouts. Light and dark themes inspected. The initial viewport override targeted a different tab; this was corrected and mobile verification completed.
+- Login error and busy states, disabled fields and buttons, required-field browser validation, disabled recovery-email submission without an email service, and incomplete reset-link error: checked. New password field autofocus checked at 320px. Password entry/submission was exercised through automated HTTP backend tests, without changing a real user’s password through browser automation.
+- Keyboard Tab navigation, the visible 3px focus outline, email autofocus on opening/login-view changes, product form autofocus, quick-view focus and Escape restoration: checked. Primary button hover tested; fixed its dark-mode text contrast on the darker hover background.
+- Authentication tests cover closed public registration, untrusted origins, operator invitations, wrong and correct passwords, invalid/reused reset tokens, reset-driven session revocation, expired/revoked/mismatched sessions, sanitized account queries, unavailable email recovery, and repeated-guess throttling. Existing CMS and commerce tests also pass.
+
+Recovery email delivery requires optional Resend credentials and a verified sender; actual delivery is **not verified**. Permanent owner activation, production sign-in/hosting, physical-device/cross-browser and screen-reader testing remain unverified. Payments and order fulfillment remain unconnected as described above.
+
+Proof: [Sign-in desktop](artifacts/auth-desktop.jpg), [sign-in mobile](artifacts/auth-mobile.jpg), [mobile dark mode](artifacts/auth-mobile-dark.jpg), [cloud-uploaded product in the public shop](artifacts/convex-live-product.jpg).

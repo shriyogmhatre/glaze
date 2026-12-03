@@ -172,7 +172,7 @@ function Admin({ service }: { service: AdminService }) {
             <p className="mb-7 rounded-2xl border border-gold/35 bg-gold/10 px-4 py-3 text-sm text-muted">
               <strong className="font-semibold text-ink">Local demo.</strong>{" "}
               Products, photos, and bookings are saved in this browser. Connect
-              Convex and Clerk to give your client a shared, secure CMS.
+              Convex to give your client a shared, secure CMS.
             </p>
           )}
           <div className="mb-8 flex flex-wrap items-end justify-between gap-5">

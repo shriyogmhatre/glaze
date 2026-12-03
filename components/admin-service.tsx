@@ -1,6 +1,7 @@
 "use client";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { SignIn, UserButton, useUser } from "@clerk/nextjs";
+import { authClient } from "@/lib/auth-client";
+import { AdminAccount, StudioLogin } from "./admin-auth";
 import type { ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -169,7 +170,9 @@ export function ConnectedAdmin({
   children: (service: AdminService) => ReactNode;
 }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
-  const { user, isLoaded, isSignedIn } = useUser();
+  const session = authClient.useSession();
+  const user = useQuery(api.auth.currentUser, isAuthenticated ? {} : "skip");
+  const capabilities = useQuery(api.auth.capabilities);
   const data = useQuery(api.admin.dashboard, isAuthenticated ? {} : "skip");
   const saveProduct = useMutation(api.admin.saveProduct);
   const archiveProduct = useMutation(api.admin.archiveProduct);
@@ -181,36 +184,49 @@ export function ConnectedAdmin({
   const uploadUrl = useMutation(api.admin.uploadUrl);
   const registerImage = useMutation(api.admin.registerImage);
   const seedCatalog = useMutation(api.admin.seedCatalog);
-  if (!isLoaded || isLoading)
+  if (session.isPending || isLoading)
     return (
       <div className="wrap page-main" role="status">
         Opening the studio…
       </div>
     );
-  if (!isSignedIn)
+  if (!session.data)
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-5">
-        <h1 className="text-4xl">Glazee Studio</h1>
-        <SignIn routing="hash" />
-      </div>
+      <StudioLogin
+        connected
+        resetEnabled={capabilities?.passwordReset ?? false}
+        serviceError={
+          session.error
+            ? "The sign-in service is unavailable. Please try again."
+            : undefined
+        }
+      />
     );
   if (!isAuthenticated)
     return (
       <div className="wrap page-main">
         <ErrorMessage>
-          Your account could not connect to Convex. Check the Clerk “convex” JWT
-          template and the Convex issuer configuration.
+          Your session could not connect to the studio. Reload the page or sign
+          out and try again.
         </ErrorMessage>
         <div className="mt-5">
-          <UserButton />
+          <AdminAccount name={session.data.user.name} />
         </div>
       </div>
     );
-  if (data === undefined)
+  if (user === undefined || data === undefined)
     return (
       <div className="wrap page-main" role="status">
         Loading your catalogue…
       </div>
+    );
+  if (!user)
+    return (
+      <StudioLogin
+        connected
+        resetEnabled={capabilities?.passwordReset ?? false}
+        serviceError="Your session has expired. Please sign in again."
+      />
     );
   if (data === null)
     return (
@@ -220,20 +236,13 @@ export function ConnectedAdmin({
           This account is not a store administrator. Ask the store owner to
           grant access.
         </p>
-        <UserButton />
+        <AdminAccount name={user.name} />
       </div>
     );
   return children({
     data,
     ready: true,
-    user: (
-      <div className="flex items-center gap-3">
-        <span className="hidden text-sm sm:block">
-          {user?.firstName || "Admin"}
-        </span>
-        <UserButton />
-      </div>
-    ),
+    user: <AdminAccount name={user.name} />,
     saveProduct: async (product, id) => {
       await saveProduct({
         id: id as Id<"products"> | undefined,
