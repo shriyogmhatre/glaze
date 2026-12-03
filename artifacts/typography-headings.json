@@ -1,0 +1,132 @@
+[
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "104.96px",
+      "size": "128px",
+      "spacing": "-7.68px",
+      "weight": "300"
+    },
+    "overflow": false,
+    "path": "/",
+    "width": 1440
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "84.48px",
+      "size": "96px",
+      "spacing": "-2.4px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/shop",
+    "width": 1440
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "68.4px",
+      "size": "72px",
+      "spacing": "-1.8px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/booking",
+    "width": 1440
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "48px",
+      "size": "48px",
+      "spacing": "-1.2px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/admin",
+    "width": 1440
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", Georgia, serif",
+      "line": "81.6px",
+      "size": "96px",
+      "spacing": "-3.84px",
+      "weight": "500"
+    },
+    "overflow": false,
+    "path": "/cart",
+    "width": 1440
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "59.04px",
+      "size": "72px",
+      "spacing": "-4.32px",
+      "weight": "300"
+    },
+    "overflow": false,
+    "path": "/",
+    "width": 375
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "52.8px",
+      "size": "60px",
+      "spacing": "-1.5px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/shop",
+    "width": 375
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "45.6px",
+      "size": "48px",
+      "spacing": "-1.2px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/booking",
+    "width": 375
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", serif",
+      "line": "36px",
+      "size": "36px",
+      "spacing": "-0.9px",
+      "weight": "600"
+    },
+    "overflow": false,
+    "path": "/admin",
+    "width": 375
+  },
+  {
+    "fontsLoaded": true,
+    "heading": {
+      "font": "\"Cormorant Garamond\", \"Playfair Display\", Georgia, serif",
+      "line": "51px",
+      "size": "60px",
+      "spacing": "-2.4px",
+      "weight": "500"
+    },
+    "overflow": false,
+    "path": "/cart",
+    "width": 375
+  }
+]
