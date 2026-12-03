@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiteShell } from "@/components/site-shell";
+import { Reveal } from "@/components/motion";
 export const metadata = { title: "Our story" };
 export default function About() {
   return (
     <SiteShell>
       <main id="main" className="wrap page-main">
-        <div className="grid items-center gap-14 lg:grid-cols-2">
+        <Reveal className="grid items-center gap-14 lg:grid-cols-2">
           <div>
             <p className="eyebrow mb-5">The Glazee story</p>
             <h1 className="text-6xl font-light leading-[.95] sm:text-8xl">
@@ -38,7 +39,7 @@ export default function About() {
               className="object-cover"
             />
           </div>
-        </div>
+        </Reveal>
         <div className="mt-24 grid gap-8 border-y border-line py-14 sm:grid-cols-3">
           {[
             [
@@ -53,11 +54,11 @@ export default function About() {
               "Made to be re-loved",
               "Remove gently, store carefully, and bring your favourites back.",
             ],
-          ].map(([title, copy]) => (
-            <article key={title}>
+          ].map(([title, copy], index) => (
+            <Reveal as="article" delay={index * 80} key={title}>
               <h2 className="text-3xl">{title}</h2>
               <p className="mt-4 text-lg text-muted">{copy}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </main>

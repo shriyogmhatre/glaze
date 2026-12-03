@@ -249,6 +249,14 @@ The additional about/tutorial pages follow the visual style; they were not separ
 
 Typography is matched to the reference's Cormorant Garamond, serif product/logo styles, and Inter checkout text. Font weights, responsive sizes, line-heights, letter-spacing, and casing were compared against the rendered MagicPath screens and their responsive source styles. The measured heading values are recorded in `artifacts/typography-headings.json`; see `QA.md` for the comparison details.
 
+## Animation and reduced motion
+
+The interface uses lazy-loaded [Motion for React](https://motion.dev/docs/react-lazy-motion) for hero/background crossfades, testimonials and FAQ expansion. Shared `Reveal` components add small, once-only viewport entrances to product cards, editorial sections and supporting pages. Server-rendered reveal content stays visible before JavaScript; focusing a control cancels its reveal immediately.
+
+Buttons, navigation links, wishlists, cart badges, native dialogs and form steps use short CSS transitions. The hero has explicit play/pause controls and pauses while hovered, keyboard-focused or in a background tab. Manual slide changes pause autoplay. No route-wide animation delays navigation or input focus.
+
+`prefers-reduced-motion` disables scroll reveals and artwork drift, prevents hero autoplay, and makes interactive Motion transitions immediate. Settings live in `components/motion.tsx`, `components/motion-features.ts`, `app/page.tsx` and `app/globals.css`. The accessibility approach follows [Motion’s reduced-motion guidance](https://motion.dev/docs/react-accessibility). Browser verification and limits are recorded in `QA.md`.
+
 ## Validation
 
 ```sh

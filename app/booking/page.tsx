@@ -93,7 +93,9 @@ export default function BookingPage() {
           <p className="eyebrow mb-4 font-semibold tracking-[.28em]">
             A little ritual, made personal
           </p>
-          <h1 className="text-5xl leading-[.95] sm:text-7xl">Book a Trial</h1>
+          <h1 className="page-title-enter text-5xl leading-[.95] sm:text-7xl">
+            Book a Trial
+          </h1>
           <p className="mt-6 text-xl leading-relaxed text-muted">
             Experience the Glazee difference — try before you buy.
           </p>
@@ -140,7 +142,10 @@ export default function BookingPage() {
             </Link>
           </div>
         ) : (
-          <section className="rounded-[32px] bg-surface p-5 shadow-[0_18px_60px_-28px_rgba(61,65,57,.35)] sm:p-10 lg:p-14">
+          <section
+            key={step}
+            className="step-stage rounded-[32px] bg-surface p-5 shadow-[0_18px_60px_-28px_rgba(61,65,57,.35)] sm:p-10 lg:p-14"
+          >
             {step === 1 && (
               <>
                 <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr]">

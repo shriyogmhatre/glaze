@@ -15,6 +15,7 @@ import {
 import { useStore } from "./store-provider";
 import { Modal, ErrorMessage, errorText } from "./ui";
 import { resolveCart } from "@/lib/commerce";
+import { Reveal } from "./motion";
 
 const links = [
   ["Home", "/"],
@@ -95,11 +96,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   href={href}
                   aria-current={path === href ? "page" : undefined}
                   className={
-                    isShop
+                    "nav-link " +
+                    (isShop
                       ? `text-xs uppercase tracking-[.2em] transition hover:text-sage ${path === href ? "text-sage" : ""}`
                       : isCart
                         ? "text-sm font-normal tracking-normal transition-colors hover:text-sage"
-                        : "text-sm font-medium uppercase tracking-widest transition-colors hover:text-sage"
+                        : "text-sm font-medium uppercase tracking-widest transition-colors hover:text-sage")
                   }
                 >
                   {name}
@@ -127,7 +129,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 aria-label={`Open cart, ${count} items`}
               >
                 <ShoppingBag size={20} />
-                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-white">
+                <span
+                  key={count}
+                  className={`${count ? "cart-count " : ""}absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-white`}
+                >
                   {count}
                 </span>
               </Link>
@@ -248,7 +253,7 @@ function Footer({ cart = false }: { cart?: boolean }) {
       className={`border-t border-line/60 bg-paper pb-10 pt-20 ${cart ? "cart-footer" : ""}`}
       id="footer"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-6">
             <Link
@@ -405,7 +410,7 @@ function Footer({ cart = false }: { cart?: boolean }) {
             </Link>
           </div>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

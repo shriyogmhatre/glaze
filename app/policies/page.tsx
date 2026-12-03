@@ -1,11 +1,12 @@
 import { SiteShell } from "@/components/site-shell";
+import { Reveal } from "@/components/motion";
 export const metadata = { title: "Store information" };
 export default function Policies() {
   return (
     <SiteShell>
       <main id="main" className="wrap page-main max-w-4xl">
         <p className="eyebrow mb-5">The thoughtful details</p>
-        <h1 className="mb-12 text-6xl">Store information</h1>
+        <h1 className="page-title-enter mb-12 text-6xl">Store information</h1>
         <p className="mb-10 rounded-2xl border border-gold/30 bg-gold/10 p-5 text-muted">
           The store is being prepared for launch. Final shipping, return,
           privacy, and purchase terms will be published here before orders open.
@@ -32,10 +33,15 @@ export default function Policies() {
             "Checkout is currently a preview. No payment is processed and no purchase contract is created. Final purchase terms will be available before the store accepts orders.",
           ],
         ].map(([id, title, copy]) => (
-          <section id={id} key={id} className="border-t border-line py-10">
+          <Reveal
+            as="section"
+            id={id}
+            key={id}
+            className="border-t border-line py-10"
+          >
             <h2 className="text-4xl">{title}</h2>
             <p className="mt-5 text-lg leading-relaxed text-muted">{copy}</p>
-          </section>
+          </Reveal>
         ))}
       </main>
     </SiteShell>

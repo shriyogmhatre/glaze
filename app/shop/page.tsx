@@ -6,6 +6,7 @@ import { SiteShell } from "@/components/site-shell";
 import { ProductCard, QuickView } from "@/components/product-card";
 import { useStore } from "@/components/store-provider";
 import { EmptyState } from "@/components/ui";
+import { Reveal } from "@/components/motion";
 import type { Product } from "@/lib/types";
 
 export default function ShopPage() {
@@ -42,7 +43,7 @@ function Shop() {
   return (
     <SiteShell>
       <main id="main" className="wrap page-main">
-        <div className="mb-12">
+        <Reveal className="mb-12">
           <p className="eyebrow mb-5 flex items-center gap-2 font-normal tracking-[.3em]">
             <Sparkles size={14} />
             Glazee / Collection 01
@@ -51,7 +52,7 @@ function Shop() {
           <p className="mt-7 text-xl text-muted">
             Handcrafted press-on nails for every mood
           </p>
-        </div>
+        </Reveal>
         <nav
           aria-label="Product categories"
           className="mb-12 flex gap-3 overflow-x-auto pb-2"
@@ -73,10 +74,11 @@ function Shop() {
           </p>
         ) : displayed.length ? (
           <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {displayed.map((product) => (
+            {displayed.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
+                index={index}
                 onOpen={setSelected}
               />
             ))}

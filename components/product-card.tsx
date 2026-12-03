@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import { money } from "@/lib/commerce";
 import { useStore } from "./store-provider";
 import { Modal } from "./ui";
+import { Reveal } from "./motion";
 
 export function ProductArt({
   product,
@@ -56,16 +57,20 @@ export function ProductCard({
   product,
   home = false,
   onOpen,
+  index = 0,
 }: {
   product: Product;
   home?: boolean;
   onOpen: (product: Product) => void;
+  index?: number;
 }) {
   const { addToCart, wishlist, toggleWishlist, ready } = useStore();
   const saved = wishlist.includes(product.id);
   const unavailable = product.stock === 0;
   return (
-    <article
+    <Reveal
+      as="article"
+      delay={(index % 4) * 65}
       className={`group ${home ? "min-w-[230px] snap-start sm:min-w-[255px]" : ""}`}
     >
       <div className="relative">
@@ -91,7 +96,12 @@ export function ProductCard({
           onClick={() => toggleWishlist(product.id)}
           className="absolute right-4 top-4 rounded-full bg-white/70 p-2.5 text-[#3d4139] shadow-sm transition hover:bg-white hover:text-red-400"
         >
-          <Heart size={18} fill={saved ? "currentColor" : "none"} />
+          <Heart
+            key={String(saved)}
+            className={saved ? "heart-saved" : ""}
+            size={18}
+            fill={saved ? "currentColor" : "none"}
+          />
         </button>
         <button
           disabled={unavailable || !ready}
@@ -141,7 +151,7 @@ export function ProductCard({
           </p>
         </div>
       )}
-    </article>
+    </Reveal>
   );
 }
 export function QuickView({
@@ -157,9 +167,10 @@ export function QuickView({
   return (
     <Modal title="Quick view" drawer onClose={onClose}>
       <ProductArt
+        key={image}
         product={product}
         imageIndex={image}
-        className="aspect-[1.25] rounded-[28px]"
+        className="product-image-enter aspect-[1.25] rounded-[28px]"
       />
       {product.images.length > 1 && (
         <div className="mt-3 flex gap-3">

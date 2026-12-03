@@ -76,3 +76,20 @@ Connected the separate Glazee development project (`fastidious-sockeye-558`) in 
 Recovery email delivery requires optional Resend credentials and a verified sender; actual delivery is **not verified**. Permanent owner activation, production sign-in/hosting, physical-device/cross-browser and screen-reader testing remain unverified. Payments and order fulfillment remain unconnected as described above.
 
 Proof: [Sign-in desktop](artifacts/auth-desktop.jpg), [sign-in mobile](artifacts/auth-mobile.jpg), [mobile dark mode](artifacts/auth-mobile-dark.jpg), [cloud-uploaded product in the public shop](artifacts/convex-live-product.jpg).
+
+## Animation refinement
+
+Added a shared animation layer while preserving the reference typography, artwork, colours and page structure. Motion features load on demand. Section/card reveals run once on entry, leave server-rendered content visible, and cancel immediately if a child receives focus. The hero has crossfading text/backgrounds, gentle artwork movement, explicit play/pause, and pauses on pointer hover, keyboard focus and tab backgrounding. Testimonials crossfade; FAQs animate height while keeping collapsed answers inert and hidden from the accessibility tree. Native dialogs/drawers, form steps, wishlists, cart counts and navigation receive short transitions.
+
+Verification:
+
+- Production build, strict TypeScript and the existing 18 backend/commerce tests passed. The new dependency installation audit reported zero vulnerabilities.
+- Checked all ten public/auth route surfaces at 1440px and 375px in dark mode. Home, shop, about, tutorial, policies, booking and the demo admin also passed at 375px and 320px in light mode. No page-level horizontal overflow was found.
+- Hero manual controls and pause state, testimonial changes and FAQ expansion/collapse checked. Collapsed FAQ answers report `aria-hidden` and are inert; outgoing crossfade text is hidden from the accessibility tree.
+- Search and product-editor autofocus, quick-view quantity autofocus, dialog focus trapping, Escape dismissal and trigger-focus restoration checked. Keyboard focus retained its visible 3px outline. Booking details and checkout shipping-name autofocus remained immediate through step changes.
+- Checked missing-image validation in the isolated demo editor, invalid coupon feedback, no search results, disabled booking navigation, disabled quantity decrement, product quick-add reveal and wishlist feedback. Temporary bag/wishlist changes were restored; no live products or bookings were created for this animation QA.
+- Desktop and mobile light/dark appearance checked. Browser console inspection on the tested production flow returned no errors or warnings.
+
+Reduced-motion guards were reviewed in both CSS and React, including runtime preference-change cancellation for reveals. The available browser controls do not expose a reduced-motion override, so an actual OS preference change was **not exercised end-to-end**. Physical-device, Safari/Firefox, screen-reader and frame-rate/performance profiling remain unverified. Live administrator sign-in was not repeated for this visual-only change; protected admin dialogs were checked in isolated demo mode.
+
+Proof: [Animated home desktop](artifacts/motion-home-desktop.jpg), [home mobile](artifacts/motion-home-mobile.jpg), [shop desktop](artifacts/motion-shop-desktop.jpg).

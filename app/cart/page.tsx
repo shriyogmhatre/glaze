@@ -96,7 +96,7 @@ export default function CartPage() {
     <SiteShell>
       <main id="main" className="wrap page-main cart-page">
         <p className="eyebrow mb-4 tracking-[.28em]">A considered edit</p>
-        <h1 className="mb-12 text-6xl font-medium leading-[.85] tracking-[-.04em] sm:text-8xl">
+        <h1 className="page-title-enter mb-12 text-6xl font-medium leading-[.85] tracking-[-.04em] sm:text-8xl">
           {step === "cart"
             ? "Your Cart"
             : step === "confirmation"
@@ -131,7 +131,7 @@ export default function CartPage() {
           </EmptyState>
         ) : (
           <div className="grid items-start gap-12 lg:grid-cols-[1.35fr_.85fr] lg:gap-20">
-            <section>
+            <section key={step} className="step-stage">
               {step === "cart" ? (
                 <>
                   <div className="mb-0 flex items-end justify-between border-b border-line pb-4">

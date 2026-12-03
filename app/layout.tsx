@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/store-provider";
+import { MotionProvider } from "@/components/motion";
 import "./fonts.css";
 import "./globals.css";
 
@@ -17,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <MotionProvider>
+          <Providers>{children}</Providers>
+        </MotionProvider>
       </body>
     </html>
   );

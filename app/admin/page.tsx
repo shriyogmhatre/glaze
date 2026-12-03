@@ -180,7 +180,12 @@ function Admin({ service }: { service: AdminService }) {
               <p className="mb-2 text-[11px] uppercase tracking-[.2em] text-muted">
                 Glazee / {section}
               </p>
-              <h1 className="text-4xl leading-none sm:text-5xl">{section}</h1>
+              <h1
+                key={section}
+                className="page-title-enter text-4xl leading-none sm:text-5xl"
+              >
+                {section}
+              </h1>
             </div>
             {!["Bookings", "Store settings"].includes(section) && (
               <button

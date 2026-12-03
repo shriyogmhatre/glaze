@@ -9,7 +9,16 @@ import {
   Plus,
   Sparkles,
   Star,
+  Pause,
+  Play,
 } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import {
+  AccordionPanel,
+  Crossfade,
+  HeroBackdrop,
+  Reveal,
+} from "@/components/motion";
 import { SiteShell } from "@/components/site-shell";
 import { ProductCard, QuickView } from "@/components/product-card";
 import { useStore } from "@/components/store-provider";
@@ -80,14 +89,39 @@ export default function Home() {
   const [review, setReview] = useState(0);
   const [question, setQuestion] = useState<string | null>(faqs[0][0]);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const interacting = hovered || focused;
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = setInterval(
-      () => setSlide((index) => (index + 1) % slides.length),
-      5200,
-    );
-    return () => clearInterval(interval);
-  }, []);
+    if (
+      paused ||
+      interacting ||
+      reduceMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const sync = () => {
+      clearInterval(interval);
+      if (!document.hidden)
+        interval = setInterval(
+          () => setSlide((index) => (index + 1) % slides.length),
+          6500,
+        );
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused, interacting, reduceMotion]);
+  function changeSlide(direction: number) {
+    setPaused(true);
+    setSlide((index) => (index + direction + slides.length) % slides.length);
+  }
   const current = slides[slide];
   const featured = catalog.products.filter((p) => p.featured);
   return (
@@ -96,13 +130,27 @@ export default function Home() {
         <section
           className="relative mx-auto max-w-[1440px] px-4 pb-24 pt-32 sm:px-8 lg:px-12 lg:pt-40"
           aria-label="The new ritual"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setFocused(false);
+          }}
         >
           <div
             className="relative min-h-[560px] overflow-hidden rounded-[36px] shadow-[0_24px_80px_-34px_rgba(61,65,57,.55)] transition-all duration-700 sm:min-h-[650px]"
             style={{ background: current.background }}
           >
+            <HeroBackdrop value={slide} background={current.background} />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_25%,rgba(255,255,255,.45),transparent_25%),linear-gradient(120deg,transparent_40%,rgba(255,255,255,.16))]" />
-            <div className="absolute bottom-0 right-[-8%] h-[86%] w-[62%] opacity-35 mix-blend-multiply sm:right-[2%] sm:w-[47%]">
+            <div
+              className="hero-art absolute bottom-0 right-[-8%] h-[86%] w-[62%] opacity-35 mix-blend-multiply sm:right-[2%] sm:w-[47%]"
+              style={{
+                animationPlayState:
+                  paused || interacting ? "paused" : "running",
+              }}
+            >
               <Image
                 src="/images/glazee-artwork.jpg"
                 alt="Glazee editorial nail art texture"
@@ -112,16 +160,18 @@ export default function Home() {
                 className="object-cover"
               />
             </div>
-            <div className="relative z-10 flex min-h-[560px] max-w-xl flex-col justify-center px-8 py-16 sm:min-h-[650px] sm:px-16 lg:px-24">
-              <p className="mb-6 text-xs font-semibold uppercase tracking-[.28em] text-white/75">
-                {current.eyebrow}
-              </p>
-              <h1 className="whitespace-pre-line text-7xl font-light leading-[.82] tracking-[-.06em] text-white sm:text-9xl">
-                {current.title}
-              </h1>
-              <p className="mt-8 max-w-xs text-lg leading-relaxed text-white/80">
-                {current.copy}
-              </p>
+            <div className="hero-copy relative z-10 flex min-h-[560px] max-w-xl flex-col justify-center px-8 py-16 sm:min-h-[650px] sm:px-16 lg:px-24">
+              <Crossfade value={slide}>
+                <p className="mb-6 text-xs font-semibold uppercase tracking-[.28em] text-white/75">
+                  {current.eyebrow}
+                </p>
+                <h1 className="whitespace-pre-line text-7xl font-light leading-[.82] tracking-[-.06em] text-white sm:text-9xl">
+                  {current.title}
+                </h1>
+                <p className="mt-8 max-w-xs text-lg leading-relaxed text-white/80">
+                  {current.copy}
+                </p>
+              </Crossfade>
               <Link
                 href="/shop"
                 className="btn btn-light mt-10 w-fit text-xs tracking-[.18em]"
@@ -133,7 +183,7 @@ export default function Home() {
               <button
                 className="icon-btn"
                 aria-label="Previous slide"
-                onClick={() => setSlide((index) => (index + 2) % 3)}
+                onClick={() => changeSlide(-1)}
               >
                 <ChevronLeft />
               </button>
@@ -141,10 +191,19 @@ export default function Home() {
               <button
                 className="icon-btn"
                 aria-label="Next slide"
-                onClick={() => setSlide((index) => (index + 1) % 3)}
+                onClick={() => changeSlide(1)}
               >
                 <ChevronRight />
               </button>
+              {!reduceMotion && (
+                <button
+                  className="icon-btn ml-1"
+                  aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+                  onClick={() => setPaused((value) => !value)}
+                >
+                  {paused ? <Play size={15} /> : <Pause size={15} />}
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -152,7 +211,7 @@ export default function Home() {
           className="mx-auto max-w-7xl px-4 pb-28 sm:px-8 lg:px-12"
           aria-labelledby="vibe-heading"
         >
-          <div className="mb-10 flex items-end justify-between gap-4">
+          <Reveal className="mb-10 flex items-end justify-between gap-4">
             <div>
               <p className="eyebrow mb-3">Curated for you</p>
               <h2 id="vibe-heading" className="section-title">
@@ -165,34 +224,35 @@ export default function Home() {
             >
               View all
             </Link>
-          </div>
+          </Reveal>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {catalog.categories.slice(0, 4).map((category) => (
-              <Link
-                key={category.id}
-                href={`/shop?category=${encodeURIComponent(category.name)}`}
-                className="group relative h-96 w-full overflow-hidden rounded-[40px] bg-paper"
-              >
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                  unoptimized={category.image.startsWith("data:")}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                <div className="absolute inset-0 flex flex-col justify-end p-8">
-                  <div className="translate-y-4 transition-transform duration-500 group-focus-visible:translate-y-0 group-hover:translate-y-0">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-gold opacity-0 transition group-focus-visible:opacity-100 group-hover:opacity-100">
-                      {category.subtitle}
-                    </p>
-                    <h3 className="font-serif mb-1 text-3xl font-medium text-white drop-shadow-md">
-                      {category.name}
-                    </h3>
+            {catalog.categories.slice(0, 4).map((category, index) => (
+              <Reveal key={category.id} delay={index * 65}>
+                <Link
+                  href={`/shop?category=${encodeURIComponent(category.name)}`}
+                  className="group relative block h-96 w-full overflow-hidden rounded-[40px] bg-paper"
+                >
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                    unoptimized={category.image.startsWith("data:")}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 flex flex-col justify-end p-8">
+                    <div className="translate-y-4 transition-transform duration-500 group-focus-visible:translate-y-0 group-hover:translate-y-0">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-gold opacity-0 transition group-focus-visible:opacity-100 group-hover:opacity-100">
+                        {category.subtitle}
+                      </p>
+                      <h3 className="font-serif mb-1 text-3xl font-medium text-white drop-shadow-md">
+                        {category.name}
+                      </h3>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -202,7 +262,7 @@ export default function Home() {
           aria-labelledby="best-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
-            <div className="mb-10 flex items-end justify-between gap-4">
+            <Reveal className="mb-10 flex items-end justify-between gap-4">
               <div>
                 <p className="eyebrow mb-3">The edit</p>
                 <h2 id="best-heading" className="section-title">
@@ -210,12 +270,13 @@ export default function Home() {
                 </h2>
               </div>
               <span className="text-sm text-muted">Loved by 10,000+ hands</span>
-            </div>
+            </Reveal>
             <div className="flex snap-x gap-5 overflow-x-auto pb-6 [scrollbar-width:none]">
-              {featured.map((product) => (
+              {featured.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  index={index}
                   home
                   onOpen={setSelected}
                 />
@@ -233,7 +294,7 @@ export default function Home() {
           className="mx-auto max-w-7xl px-4 py-28 sm:px-8 lg:px-12"
           aria-labelledby="seen-heading"
         >
-          <div className="mb-10 flex items-end justify-between">
+          <Reveal className="mb-10 flex items-end justify-between">
             <div>
               <p className="eyebrow mb-3">In good company</p>
               <h2 id="seen-heading" className="section-title">
@@ -241,10 +302,12 @@ export default function Home() {
               </h2>
             </div>
             <Sparkles className="text-gold" />
-          </div>
+          </Reveal>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {catalog.posts.map((post, index) => (
-              <article
+              <Reveal
+                as="article"
+                delay={(index % 4) * 65}
                 key={post.id}
                 className={`group ${index % 2 ? "lg:mt-12" : ""}`}
               >
@@ -267,11 +330,14 @@ export default function Home() {
                     {post.caption}
                   </span>
                 </div>
-              </article>
+              </Reveal>
             ))}
           </div>
         </section>
-        <section className="mx-auto max-w-7xl px-4 pb-28 sm:px-8 lg:px-12">
+        <Reveal
+          as="section"
+          className="mx-auto max-w-7xl px-4 pb-28 sm:px-8 lg:px-12"
+        >
           <div className="grid overflow-hidden rounded-[36px] bg-[#828e75] text-white lg:grid-cols-2">
             <div className="flex flex-col justify-center px-8 py-16 sm:px-16 lg:px-20">
               <p className="mb-4 text-xs font-semibold uppercase tracking-[.25em] text-white/60">
@@ -301,7 +367,7 @@ export default function Home() {
               />
             </div>
           </div>
-        </section>
+        </Reveal>
         <section
           className="border-y border-line bg-surface/35 py-28"
           aria-labelledby="review-heading"
@@ -313,23 +379,25 @@ export default function Home() {
             </h2>
             <div className="relative mt-12 min-h-[240px] rounded-[32px] bg-paper px-10 py-10 shadow-[0_18px_55px_-35px_rgba(61,65,57,.5)] sm:px-20">
               <div className="text-6xl leading-none text-sage">“</div>
-              <blockquote className="mx-auto max-w-2xl text-2xl italic leading-relaxed sm:text-3xl">
-                {reviews[review].quote}
-              </blockquote>
-              <p className="mt-7 text-sm font-semibold uppercase tracking-widest">
-                {reviews[review].name}{" "}
-                <span className="font-normal text-muted">
-                  · Verified customer
-                </span>
-              </p>
-              <div
-                className="mt-5 flex justify-center gap-1 text-gold"
-                aria-label="5 out of 5 stars"
-              >
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star key={star} size={14} fill="currentColor" />
-                ))}
-              </div>
+              <Crossfade value={review} announce>
+                <blockquote className="mx-auto max-w-2xl text-2xl italic leading-relaxed sm:text-3xl">
+                  {reviews[review].quote}
+                </blockquote>
+                <p className="mt-7 text-sm font-semibold uppercase tracking-widest">
+                  {reviews[review].name}{" "}
+                  <span className="font-normal text-muted">
+                    · Verified customer
+                  </span>
+                </p>
+                <div
+                  className="mt-5 flex justify-center gap-1 text-gold"
+                  aria-label="5 out of 5 stars"
+                >
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} size={14} fill="currentColor" />
+                  ))}
+                </div>
+              </Crossfade>
               <button
                 className="icon-btn absolute left-1 top-1/2 -translate-y-1/2 text-sage"
                 aria-label="Previous review"
@@ -374,11 +442,11 @@ export default function Home() {
                     )}
                   </button>
                 </h3>
-                <div id={`faq-${index}`} hidden={question !== q}>
+                <AccordionPanel id={`faq-${index}`} open={question === q}>
                   <p className="max-w-2xl pb-6 pr-10 text-base leading-relaxed text-muted">
                     {answer}
                   </p>
-                </div>
+                </AccordionPanel>
               </article>
             ))}
           </div>
