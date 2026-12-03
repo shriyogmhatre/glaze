@@ -4,82 +4,221 @@ Source repository: [shriyogmhatre/glaze](https://github.com/shriyogmhatre/glaze)
 
 Next.js App Router storefront and Convex CMS, recreated from the five screens in the supplied MagicPath canvas. The design calls the brand **Glazee**, so that spelling is preserved. Original artwork, nail photographs, Cormorant Garamond font files, sage palette, rounded cards, and page structure are included locally.
 
-## Run locally
+## What you need
 
-Use **Node.js 24 LTS**. The installed Convex version requires Node 22 or later; the complete toolchain requires at least 22.12. Older Node versions can fail while processing Tailwind CSS.
+| Account or tool                                        | Required?                   | Purpose                                                                           |
+| ------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| Node.js 24 + npm                                       | Yes                         | Run the Next.js app and Convex CLI. The version is pinned in `.nvmrc`.            |
+| Git + GitHub access                                    | Yes for cloning/pushing     | Download the source and save changes.                                             |
+| [Convex](https://dashboard.convex.dev)                 | For the shared CMS          | Database, live product updates, administrator authentication and uploaded images. |
+| Better Auth                                            | Included in the code        | Runs inside Convex; no separate account or Clerk application is needed.           |
+| [Vercel](https://vercel.com)                           | When publishing the website | Host the Next.js frontend. Another compatible Node host can also be used.         |
+| [Resend](https://resend.com) + a sender domain you own | Optional                    | Send self-service password-reset emails.                                          |
+
+A domain is optional for local development. No separate Cloudinary, UploadThing or image-storage account is needed for the current upload implementation.
+
+## 1. Download and install
+
+For a fresh checkout:
 
 ```sh
+git clone https://github.com/shriyogmhatre/glaze.git Glaze
+cd Glaze
 nvm install
 nvm use
 npm ci
+```
+
+`nvm` is optional: if you do not use it, install Node.js 24 and run `npm ci`. Check your active version with `node --version`. Run all commands below from the project folder.
+
+If you already have this project open, keep your existing `.env.local`; do not replace it with the example file. After pulling updates, run `npm ci` when the lockfile changes.
+
+## 2. Choose how to run
+
+### Quick demo without accounts
+
+On a fresh checkout, leave both public Convex URLs unset. Then run:
+
+```sh
 npm run dev -- --port 3001
 ```
 
-Open http://localhost:3001. This fixed origin matches the connected development authentication configuration.
+Open [http://localhost:3001](http://localhost:3001) and [the demo admin](http://localhost:3001/admin). If `.env.local` already contains a connected configuration, keep a private backup before changing it; both public URLs must be blank to enter demo mode.
 
-| Route                              | Purpose                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------- |
-| `/`                                | Home, rotating hero, category cards, featured products, celebrity posts, reviews, FAQs |
-| `/shop`                            | Filterable product collection, wishlists, quick view and image galleries               |
-| `/cart`                            | Persistent bag, stock-aware quantities, coupons, shipping and checkout preview         |
-| `/booking`                         | Calendar, customer details, complimentary trial reservation and confirmation           |
-| `/admin`                           | Products, images, categories, offers, celebrity posts, bookings and store settings     |
-| `/about`, `/tutorial`, `/policies` | Supporting pages linked from the design                                                |
+Demo catalogue records and compressed images live in that browser’s IndexedDB. Bag, wishlist and theme preferences use localStorage. Changes synchronize between tabs on the same origin. Demo mode does not require sign-in and is not a shared client CMS. Clearing browser storage resets its content. Connecting Convex later does **not** import demo records or personal information.
 
-Without environment variables, the application runs in **local demo mode**. CMS records and compressed image data are saved in IndexedDB; bag, wishlist and theme preferences use localStorage. Changes synchronize between tabs on the same origin. Demo content is browser-specific and is not a shared client CMS. The admin console labels this explicitly. Clearing the site’s browser storage resets the demo to the reference sample content.
+### Connected development: everyday startup
 
-### Try the CMS
+This workspace is already connected to [the Glazee development deployment](https://dashboard.convex.dev/t/shriyog-mhatre/glazee/fastidious-sockeye-558). Its local configuration is ignored by Git, so another checkout needs the setup in section 3.
 
-1. Open `/admin`, then **Add New Product**.
-2. Add a name, category, whole-rupee price, stock, description and at least one image.
-3. Save as **Draft** to keep it private, or **Published** to show it in `/shop`.
-4. Enable **Feature in the home page best sellers** to show it on the home page.
-5. Archive a product to hide it. Enable **Show archived**, edit its status, and publish to restore it.
+Keep these running in **two separate terminals**:
 
-The first uploaded image is the cover. Up to six images are supported. Each image has an editable accessible description. Categories and celebrity posts also support image uploads. Renaming a category updates its assigned products. Trial bookings appear in the admin console and can be confirmed or cancelled.
+Terminal 1 — backend functions and generated bindings:
 
-## Convex + Better Auth
+```sh
+npm run convex:dev
+```
 
-Authentication runs inside Convex using its official Better Auth component. **No separate authentication account is required.** The connected development project is [Glazee in Convex](https://dashboard.convex.dev/t/shriyog-mhatre/glazee/fastidious-sockeye-558). This workspace's ignored `.env.local` already points to it. Use `npm run dev -- --port 3001` and open **http://localhost:3001**; the backend's `SITE_URL` must match this origin exactly.
+Terminal 2 — website:
 
-The local demo and live backends are separate. Connecting Convex does not upload browser demo data or personal information. In connected mode the catalogue comes from Convex, and images go to Convex File Storage.
+```sh
+npm run dev -- --port 3001
+```
 
-### Configure a fresh environment
+Open [http://localhost:3001](http://localhost:3001). Use `localhost`, not `127.0.0.1`, and keep port **3001**: the connected backend’s `SITE_URL` must match the browser origin exactly. Stop either local process with `Ctrl+C`; this does not delete cloud data.
 
-1. Create/sign in to your Convex account. Copy `.env.example` to `.env.local` only on a fresh checkout (do not overwrite an existing configuration).
-2. Run `npm run convex:dev` and select the intended project/deployment. The CLI writes `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL` (`.convex.cloud`) and `NEXT_PUBLIC_CONVEX_SITE_URL` (`.convex.site`). Both public URLs are required for live mode; leaving both blank enables the isolated demo.
-3. Set the backend environment. Generate a unique secret and pipe it directly into the CLI; do not put it in browser variables, command history or Git:
+## 3. Connect Convex on a fresh checkout
+
+### Select the backend
+
+1. Sign in to Convex. To use the existing Glazee project, your account needs access to its team; access to the GitHub repository alone does not grant backend access.
+2. Copy the example only if `.env.local` does not already exist:
+
+```sh
+cp .env.example .env.local
+```
+
+3. Run `npm run convex:dev`, complete CLI sign-in, and choose the intended team and project. For the existing project select team `shriyog-mhatre` and project `glazee`. Each developer may receive their own development deployment; verify the deployment selected by the CLI. Create a separate project only if you intend to start with a separate database.
+4. Keep this process running. Check the `.env.local` values it writes. If the HTTP Site URL is missing, copy it from that same deployment in the Convex dashboard:
+
+```dotenv
+CONVEX_DEPLOYMENT=dev:your-deployment-name
+NEXT_PUBLIC_CONVEX_URL=https://your-deployment-name.convex.cloud
+NEXT_PUBLIC_CONVEX_SITE_URL=https://your-deployment-name.convex.site
+```
+
+Replace the examples with actual values. Both URLs must belong to the **same deployment**. `.convex.cloud` is used for data and subscriptions; `.convex.site` handles the auth HTTP routes.
+
+### Configure a new deployment’s authentication
+
+In a second terminal, configure the selected development deployment. **Skip secret generation if that deployment already has a valid secret.** Do not regenerate it on everyday startup.
 
 ```sh
 node -e 'process.stdout.write(require("node:crypto").randomBytes(48).toString("base64url"))' | npx convex env set BETTER_AUTH_SECRET
 npx convex env set SITE_URL http://localhost:3001
 ```
 
-4. Provision an administrator through an **internal** action available only to authenticated Convex project operators:
+The generated secret goes directly to Convex, without being printed or placed in shell history. The backend requires at least 32 characters. Then provision the admin in section 4 and start Next.js in another terminal. Restart Next.js whenever public environment values change.
+
+### Environment reference
+
+| Variable                      | Where to set it                                  | Purpose                                                                                             |
+| ----------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `CONVEX_DEPLOYMENT`           | Local `.env.local`; managed by the CLI           | Selects the development backend for CLI commands.                                                   |
+| `NEXT_PUBLIC_CONVEX_URL`      | Local `.env.local`; frontend host for production | The deployment’s `.convex.cloud` URL.                                                               |
+| `NEXT_PUBLIC_CONVEX_SITE_URL` | Local `.env.local`; frontend host for production | The same deployment’s `.convex.site` URL.                                                           |
+| `SITE_URL`                    | Convex deployment environment                    | Exact frontend origin, e.g. `http://localhost:3001` locally or the real HTTPS domain in production. |
+| `BETTER_AUTH_SECRET`          | Convex deployment environment                    | Unique random auth secret, configured once per deployment.                                          |
+| `ADMIN_SUBJECTS`              | Convex deployment environment                    | Comma-separated approved Better Auth user IDs.                                                      |
+| `RESEND_API_KEY`              | Convex deployment environment; optional          | Password-reset email delivery credential.                                                           |
+| `AUTH_EMAIL_FROM`             | Convex deployment environment; optional          | Verified sender, e.g. `Glazee Studio <studio@example.com>`.                                         |
+
+The public URLs identify the backend; they are not secret keys. Keep secrets, setup links and `.env.local` out of Git. `SITE_URL`, the secret and the allowlist belong in **Convex**, not in `NEXT_PUBLIC_` variables. This implementation does not require `NEXT_PUBLIC_SITE_URL` or any Clerk keys.
+
+## 4. Create the administrator login
+
+Public registration is disabled. A Convex project operator creates the account and explicitly approves its access.
+
+1. With the backend deployed and auth configured, replace this example email/name and run:
 
 ```sh
 npx convex run provisioning:createAdmin '{"email":"owner@example.com","name":"Store Owner"}'
 ```
 
-It returns a Better Auth `userId` and a setup URL expiring in 30 minutes. Treat the URL as a credential and give it only to the intended administrator. They open the URL and choose their own password (at least 12 characters). The generated temporary password is never returned. Running the action again for an existing account issues a new reset link; it does not immediately change their password.
-
-5. Approve that returned **Better Auth user ID** (not an email address):
+2. The result includes `userId`, `activationUrl` and `expiresInMinutes`. Add the returned **Better Auth user ID**, not the email, to the backend allowlist:
 
 ```sh
 npx convex env set ADMIN_SUBJECTS returned_user_id
 ```
 
-For several administrators use comma-separated user IDs, retaining existing IDs when adding someone. Removing an ID revokes CMS access. Keep the allowlist in Convex. Public registration is disabled. Every admin query and mutation validates the current session, expiry, session-to-user binding and allowlist, including signed upload URL generation and file registration. Signing out or resetting a password revokes the session; cookies alone cannot grant catalogue access.
+For more than one administrator, retain existing IDs and provide a comma-separated list. Removing an ID revokes that account’s CMS access.
 
-6. Restart Next.js with `npm run dev -- --port 3001`, open `/admin`, and sign in. On an empty catalogue, **Load reference sample content** imports the supplied design examples. Alternatively create categories, then actual products. Published changes appear automatically on the public pages through Convex subscriptions. Drafts and customer booking details remain private.
+3. Give `activationUrl` only to the intended administrator. It is a sensitive setup link, valid for **30 minutes**. The site must be running at its configured `SITE_URL`; a localhost link must be opened on the computer running that preview. The administrator chooses a password of at least 12 characters. No password needs to be shared in chat or supplied to the CLI.
+4. Open [the studio](http://localhost:3001/admin) or [sign-in page](http://localhost:3001/admin/login) and sign in with that email/password.
 
-### Password recovery
+The internal action works without an email service and does not send the setup URL automatically. If a link expires, run the action again for that email. For an existing account this issues another reset link; the password changes only when a valid link is redeemed. Every admin query and mutation checks the current session, expiry, user binding and allowlist, including image-upload permissions.
 
-The operator setup action works without an email service. For self-service password recovery, optionally create a [Resend](https://resend.com) account, verify your sender domain, and set `RESEND_API_KEY` and `AUTH_EMAIL_FROM` in Convex. Configure a verified sender such as `Glazee Studio <studio@your-domain.com>`. Until both values are set, the reset-email form is disabled and directs administrators to the owner. Reset links expire after 30 minutes and invalidate old sessions. Sign-in attempts are limited to five per minute per client IP.
+**Current handoff:** the permanent owner’s account still needs their chosen email address. Temporary QA credentials were removed; there is no default admin email/password.
 
-Generated Convex bindings and `convex/tsconfig.json` are checked in. `convex dev` regenerates bindings after backend changes; commit those changes. Deployment secrets and account credentials stay out of Git.
+## 5. Add products and images
 
-References: [Convex Better Auth Next.js integration](https://labs.convex.dev/better-auth/framework-guides/next), [Better Auth email and password](https://better-auth.com/docs/authentication/email-password).
+1. Open `/admin`. On a completely empty catalogue, **Load reference sample content** imports the supplied examples. The connected development deployment already contains 17 published reference products; replace sample content with approved client content before launch.
+2. Create categories if needed, then select **Add New Product**.
+3. Enter the name, category, whole-rupee price, stock, description and at least one image.
+4. Choose photos from your device. The browser compresses them and uploads them to Convex File Storage; the first image becomes the cover. Up to six images are supported, with editable accessible descriptions.
+5. Save as **Draft** to keep the product private, or **Published** to show it in `/shop`. Enable **Feature in the home page best sellers** to show it on the home page.
+6. Open the shop in another tab. Published changes appear through Convex subscriptions without rebuilding the website.
+7. Archive a product to hide it. To restore it, enable **Show archived**, edit its status and publish again.
+
+Categories and celebrity posts also support uploads. Renaming a category updates assigned products. Trial bookings appear in the admin console and can be confirmed or cancelled.
+
+| Route                              | Purpose                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `/`                                | Home, categories, featured products, celebrity posts, reviews and FAQs |
+| `/shop`                            | Filterable collection, wishlists, quick view and image galleries       |
+| `/cart`                            | Bag, quantities, coupons, shipping and checkout preview                |
+| `/booking`                         | Trial calendar, customer details and reservations                      |
+| `/admin`                           | Products, categories, offers, posts, bookings and settings             |
+| `/admin/login`                     | Approved administrator sign-in                                         |
+| `/admin/reset-password`            | Password setup/recovery using a valid token                            |
+| `/about`, `/tutorial`, `/policies` | Supporting pages                                                       |
+
+## 6. Optional password-reset emails
+
+1. Create a Resend account and add a sender domain you own.
+2. Add the DNS records Resend requests at your domain provider and wait for verification. See [Resend’s domain instructions](https://resend.com/docs/dashboard/domains/introduction).
+3. Create a sending API key. Configure the key interactively so its value does not appear in command history, then set your verified sender:
+
+```sh
+npx convex env set RESEND_API_KEY
+npx convex env set AUTH_EMAIL_FROM 'Glazee Studio <studio@your-verified-domain.com>'
+```
+
+4. Open **Forgot your password?**, request a link for an existing administrator and test delivery. Reset links expire after 30 minutes and password resets revoke old sessions.
+
+Until both values are configured, reset-email submission stays disabled and directs administrators to the owner. The operator setup action remains available. These emails cover password recovery; booking confirmations and newsletters do not yet send email/SMS. Sign-in requests are rate limited; production proxy/IP handling should be checked on the chosen host.
+
+## 7. Publish the website with Vercel
+
+The current cloud backend is **development**, and production hosting is not configured. Use a separate production deployment and production administrator accounts.
+
+1. Create a Vercel account and import `shriyogmhatre/glaze`. Use the Next.js preset, Node.js 24 and the project root.
+2. Create/select the Glazee **production** deployment in Convex and deploy this backend with `npx convex deploy`. Confirm the intended project before deployment.
+3. Configure production auth. Generate a different production secret once, then set the website’s real HTTPS origin:
+
+```sh
+node -e 'process.stdout.write(require("node:crypto").randomBytes(48).toString("base64url"))' | npx convex env set --prod BETTER_AUTH_SECRET
+npx convex env set --prod SITE_URL https://your-website-domain.com
+```
+
+4. In Vercel’s **Production** environment set `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL` to the production deployment’s URLs. Use `npm run build` as the build command for a manually managed backend. Deploy/redeploy after setting the variables; public variables are included during the build. Do not copy the local development deployment into the production configuration.
+5. Provision the production owner separately and approve the returned production user ID:
+
+```sh
+npx convex run --prod provisioning:createAdmin '{"email":"owner@example.com","name":"Store Owner"}'
+npx convex env set --prod ADMIN_SUBJECTS returned_production_user_id
+```
+
+6. Open the production setup link, choose the password, sign in, and verify a draft, upload and published product on the actual domain. Production starts with its own data; development products, files and accounts are not automatically copied.
+7. For automated backend/frontend deployments on GitHub pushes, follow [Convex’s Vercel deployment guide](https://docs.convex.dev/production/hosting/vercel). Store the production `CONVEX_DEPLOY_KEY` only in the host’s protected environment and use its Convex deployment build command. In that flow the key selects the backend; do not commit it or copy the local `CONVEX_DEPLOYMENT` setting into Vercel.
+
+Random Vercel preview domains need their own matching auth origin/backend configuration; previews are not automatically approved for the production admin. If the production domain changes, update Convex `SITE_URL` to match and test login and recovery links again. Configure optional Resend variables separately in production if email recovery is required.
+
+## Troubleshooting
+
+| Symptom                                               | Check                                                                                                                                                                                     |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App shows **Local demo** unexpectedly                 | Both public URLs are blank or unavailable to Next.js. Check `.env.local` and restart Next.js.                                                                                             |
+| **Finish connecting your store**                      | Exactly one public URL is missing; configure both from the same deployment.                                                                                                               |
+| Invalid origin / login cannot connect                 | Match `SITE_URL` to the exact browser protocol, hostname and port. Use `http://localhost:3001` locally. Confirm the `.site` URL and that backend auth variables/functions are configured. |
+| Login succeeds but **Studio access required** appears | Add the account’s Better Auth user ID to `ADMIN_SUBJECTS` in the same deployment. An email or old provider ID does not grant access.                                                      |
+| Shop is empty after connecting                        | The cloud catalogue is separate from the browser demo. Seed an empty catalogue or publish actual products in `/admin`.                                                                    |
+| Uploaded product is missing from the shop             | Check that its status is Published. Draft and archived products stay private.                                                                                                             |
+| Setup/reset link expired                              | Run the internal provisioning action again or request another recovery email if delivery is configured.                                                                                   |
+| Forgot-password submission is disabled                | Configure both Resend variables, or use the operator setup action.                                                                                                                        |
+| Too many sign-in attempts                             | Wait for the rate-limit window before retrying.                                                                                                                                           |
+| Tailwind/Convex fails on an older Node version        | Activate Node.js 24 with `nvm use`, then run `npm ci`.                                                                                                                                    |
+| Port 3001 is occupied                                 | Stop the process using that port, or choose another port and update the development Convex `SITE_URL` to match.                                                                           |
 
 ## Image storage recommendation
 
