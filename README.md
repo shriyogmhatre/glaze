@@ -2,7 +2,7 @@
 
 Source repository: [shriyogmhatre/glaze](https://github.com/shriyogmhatre/glaze).
 
-Next.js App Router storefront with a Convex product CMS and Better Auth. The current Glazee design uses dusty mauve (`#C9A9C5`), floral white (`#FFFAF0`), charcoal (`#313131`) and peach accents (`#FEC89A`), with Cormorant Garamond display type and Inter interface text. Photography and fonts are self-hosted; instructional artwork is original SVG.
+Next.js App Router storefront with a Convex product and tutorial-video CMS and Better Auth. The current Glazee design uses dusty mauve (`#C9A9C5`), floral white (`#FFFAF0`), charcoal (`#313131`) and peach accents (`#FEC89A`), with Cormorant Garamond display type and Inter interface text. Photography and fonts are self-hosted; instructional artwork is original SVG.
 
 ## What you need
 
@@ -10,12 +10,12 @@ Next.js App Router storefront with a Convex product CMS and Better Auth. The cur
 | ------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------- |
 | Node.js 24 + npm                                       | Yes                         | Run the Next.js app and Convex CLI. The version is pinned in `.nvmrc`.            |
 | Git + GitHub access                                    | Yes for cloning/pushing     | Download the source and save changes.                                             |
-| [Convex](https://dashboard.convex.dev)                 | For the shared CMS          | Database, live product updates, administrator authentication and uploaded images. |
+| [Convex](https://dashboard.convex.dev)                 | For the shared CMS          | Database, live product updates, administrator authentication, images and tutorial videos. |
 | Better Auth                                            | Included in the code        | Runs inside Convex; no separate account or Clerk application is needed.           |
 | [Vercel](https://vercel.com)                           | When publishing the website | Host the Next.js frontend. Another compatible Node host can also be used.         |
 | [Resend](https://resend.com) + a sender domain you own | Optional                    | Send self-service password-reset emails.                                          |
 
-A domain is optional for local development. No separate Cloudinary, UploadThing or image-storage account is needed for the current upload implementation.
+A domain is optional for local development. No separate Cloudinary, UploadThing or video-hosting account is needed for the current upload implementation. Images and short tutorial clips use Convex File Storage.
 
 ## 1. Download and install
 
@@ -45,7 +45,7 @@ npm run dev -- --port 3001
 
 Open [http://localhost:3001](http://localhost:3001) and [the demo admin](http://localhost:3001/admin). If `.env.local` already contains a connected configuration, keep a private backup before changing it; both public URLs must be blank to enter demo mode.
 
-Demo catalogue records and compressed images live in that browser’s IndexedDB. Bag, wishlist and theme preferences use localStorage. Changes synchronize between tabs on the same origin. Demo mode does not require sign-in and is not a shared client CMS. Clearing browser storage resets its content. Connecting Convex later does **not** import demo records or personal information.
+Demo catalogue records, compressed images and tutorial videos live in that browser’s IndexedDB. Demo video files are limited to 10 MB each and remain in that browser. Bag, wishlist and theme preferences use localStorage. Changes synchronize between tabs on the same origin. Demo mode does not require sign-in and is not a shared client CMS. Clearing browser storage resets its content. Connecting Convex later does **not** import demo records or personal information.
 
 ### Connected development: everyday startup
 
@@ -249,7 +249,23 @@ The additional about/tutorial pages follow the visual style; they were not separ
 
 The homepage has a photo-led editorial hero, orbital detailing, category filters, CMS-driven product cards, a studio moodboard, a tutorial preview and FAQs. Product cards keep prices and add-to-bag actions visible, support wishlists and quick view, and reveal an alternate uploaded image when available. Products without photography show an explicitly labelled colour study rather than unrelated stock photos.
 
-`/tutorial` contains six searchable, topic-filtered illustrated guides: preparation, glue, tabs, removal, sizing and care. Each opens an accessible step reader with progress, previous/next controls and completion feedback. Content lives in `lib/tutorials.ts`; presentation is in `components/tutorial-studio.tsx` and `app/studio.css`. These are illustrated instructions, not video players; client-owned videos can be integrated when supplied. Application and removal guidance defers to the actual adhesive/kit instructions.
+`/tutorial` combines a photographic introduction, a searchable film library and six topic-filtered written guides: preparation, glue, tabs, removal, sizing and care. Published films open a native video player with keyboard controls, optional English captions, a transcript and a link to the related written guide. The film library appears when at least one video is published. Written guides remain available with step progress, previous/next controls and completion feedback. Application and removal guidance defers to the actual adhesive/kit instructions.
+
+### Upload and publish tutorial videos
+
+1. Connect Convex and provision the administrator using sections 3–4. Sign in at `/admin`, select **Tutorials**, then **Add video**.
+2. Enter the lesson title, introduction, topic and related written guide.
+3. Choose your own **MP4 or WebM**, up to **100 MB** per video in connected mode (**10 MB** in the local demo). H.264 MP4 is recommended for broad playback support. The browser checks the format and duration before uploading. Upload progress and cancellation are provided for videos and captions; failed replacements preserve the previously selected file.
+4. Optionally upload a cover image (JPEG, PNG, WebP or AVIF, up to **5 MB**) and English captions in **WebVTT `.vtt`** format (up to **1 MB**).
+5. Add a written transcript or visual description. Publishing requires a transcript of at least 20 characters or a caption attachment. Describe the actual lesson, including important visual steps.
+6. Choose **Draft** to keep the lesson out of the public listing, or **Published** to show it immediately. **Display order** sorts films from the lowest number upwards. Save after uploads complete.
+7. Use **Edit** to replace media or update details. Closing without saving keeps the previous saved version. **Archive** hides the tutorial; enable **Show archived** and **Restore draft** to recover it.
+
+Video files upload directly to Convex using admin-authorized upload URLs. The backend checks stored MIME type, byte size, registration, metadata and permissions before saving. The public query returns only published lessons. There is no separate video-service account, transcoding, automatic captions, adaptive streaming or resumable upload; compress/export large recordings before upload and retry interrupted uploads. Cancelling a cover upload by closing the editor does not abort its underlying image request.
+
+Convex media URLs are publicly accessible to anyone who already knows the URL, including files attached to drafts or archived lessons. Draft/archive status controls website discovery, not confidential media access. Replacing, cancelling or archiving does not permanently delete stored files; unreferenced media may need cleanup in the Convex dashboard. Never upload private recordings. Publish only client-approved lessons; this repository does not contain client tutorial videos.
+
+Written guide content lives in `lib/tutorials.ts`; the video backend is `convex/tutorials.ts`, with editor, service and player components under `components/`. See `QA.md` for verification and remaining live-storage checks.
 
 The original MagicPath foundation has been refreshed in response to the December 2026 design brief. Current references: [Nailcissist tutorial organisation](https://nailcissist.com/pages/tutorials), [Nailknack merchandising](https://nailknack.com/), [BTArtbox product-card reference](https://btartboxnails.com/collections/press-on-nails), [SOEZI brand reference](https://www.soezi.in/), and [Shopify’s current ecommerce UX guidance](https://www.shopify.com/blog/ux-design-trends). Competitor photography, logos, claims and review counts are not included. Earlier typography measurements in `artifacts/typography-headings.json` document the original design, not the current refreshed layouts.
 
@@ -270,7 +286,7 @@ npm run build
 npm start -- --port 3001
 ```
 
-Tests use the in-memory Convex test harness. They cover closed registration, invitations, password reset token reuse, valid/invalid sign-in, expired/revoked/mismatched sessions, backend authorization, storage-image attachment, draft/publish/archive/restore visibility, slug uniqueness, image validation, category renaming, booking privacy and slot conflicts, stock-aware cart resolution, coupon expiry and post-discount shipping rules. Additional live development checks cover Better Auth sign-in and Convex storage; see `QA.md` for their scope.
+Tests use the in-memory Convex test harness. They cover closed registration, invitations, password reset token reuse, valid/invalid sign-in, expired/revoked/mismatched sessions, backend authorization, storage-image attachment, tutorial permissions and registered media validation, caption/transcript publishing requirements, video replacement, draft/publish/archive/restore visibility, slug uniqueness, image validation, category renaming, booking privacy and slot conflicts, stock-aware cart resolution, coupon expiry and post-discount shipping rules. Additional live development checks cover Better Auth sign-in and Convex storage; see `QA.md` for their scope.
 
 Browser QA covers desktop and mobile layouts, light/dark themes, image upload processing, persistence, draft visibility, publishing, quick view, bag and coupon errors, booking submission, disabled controls, keyboard focus, Escape dismissal and focus restoration. The native dialog provides focus trapping and an inert background.
 

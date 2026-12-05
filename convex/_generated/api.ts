@@ -15,6 +15,7 @@ import type * as catalog from "../catalog.js";
 import type * as http from "../http.js";
 import type * as permissions from "../permissions.js";
 import type * as provisioning from "../provisioning.js";
+import type * as tutorials from "../tutorials.js";
 
 import type {
   ApiFromModules,
@@ -31,6 +32,7 @@ const fullApi: ApiFromModules<{
   http: typeof http;
   permissions: typeof permissions;
   provisioning: typeof provisioning;
+  tutorials: typeof tutorials;
 }> = anyApi as any;
 
 /**

@@ -53,7 +53,7 @@ export function Modal({
         if (event.key === "Tab") {
           const controls = Array.from(
             event.currentTarget.querySelectorAll<HTMLElement>(
-              'a[href],button:not(:disabled),input:not(:disabled):not([type="hidden"]),textarea:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])',
+              'a[href],button:not(:disabled),input:not(:disabled):not([type="hidden"]),textarea:not(:disabled),select:not(:disabled),summary,video[controls],audio[controls],[tabindex]:not([tabindex="-1"])',
             ),
           ).filter((control) => control.getClientRects().length > 0);
           const index = controls.indexOf(document.activeElement as HTMLElement);

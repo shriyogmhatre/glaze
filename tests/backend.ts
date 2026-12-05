@@ -7,12 +7,21 @@ import * as catalog from "../convex/catalog";
 import * as bookings from "../convex/bookings";
 import * as provisioning from "../convex/provisioning";
 import * as http from "../convex/http";
+import * as tutorials from "../convex/tutorials";
 import { components } from "../convex/_generated/api";
 
 export const backend = defineTestApp({
   schema,
   components: { betterAuth: betterAuthTest },
-}).defineModules({ admin, auth, catalog, bookings, provisioning, http });
+}).defineModules({
+  admin,
+  auth,
+  catalog,
+  bookings,
+  provisioning,
+  http,
+  tutorials,
+});
 export type Backend = ReturnType<typeof backend.createTest>;
 
 export async function testSession(

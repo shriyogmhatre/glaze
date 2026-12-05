@@ -23,7 +23,35 @@ export const productFields = {
   colors: v.array(v.string()),
   images: v.array(image),
 };
+export const tutorialFields = {
+  title: v.string(),
+  summary: v.string(),
+  topic: v.union(
+    v.literal("Prep & fit"),
+    v.literal("Application"),
+    v.literal("Aftercare"),
+  ),
+  relatedGuideId: v.string(),
+  transcript: v.string(),
+  order: v.number(),
+  status: v.union(
+    v.literal("draft"),
+    v.literal("published"),
+    v.literal("archived"),
+  ),
+  videoStorageId: v.id("_storage"),
+  videoName: v.string(),
+  duration: v.number(),
+  posterStorageId: v.optional(v.id("_storage")),
+  captionsStorageId: v.optional(v.id("_storage")),
+};
 export default defineSchema({
+  tutorials: defineTable(tutorialFields).index("by_status", ["status"]),
+  tutorialUploads: defineTable({
+    storageId: v.id("_storage"),
+    kind: v.union(v.literal("video"), v.literal("captions")),
+    owner: v.string(),
+  }).index("by_storage", ["storageId"]),
   products: defineTable(productFields)
     .index("by_status", ["status"])
     .index("by_slug", ["slug"]),

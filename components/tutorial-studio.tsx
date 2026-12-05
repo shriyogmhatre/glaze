@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   Search,
@@ -19,6 +20,7 @@ import { Reveal } from "./motion";
 import { Modal, EmptyState } from "./ui";
 import { NailIllustration } from "./nail-illustration";
 import { guides, type Guide } from "@/lib/tutorials";
+import { TutorialFilms } from "./tutorial-films";
 const icons = {
   prep: Sparkles,
   glue: Droplets,
@@ -172,13 +174,43 @@ export function TutorialStudio() {
             </label>
           </div>
           <div className="tutorial-intro-art">
-            <NailIllustration />
+            <Image
+              src="/images/new-arrival.jpg"
+              alt="A close look at a pink Glazee manicure"
+              fill
+              priority
+              sizes="(max-width: 700px) 100vw, 48vw"
+              className="object-cover"
+            />
             <span className="intro-art-tag">
               <BookOpen size={16} /> YOUR AT-HOME NAIL STUDIO
             </span>
             <span className="intro-spark">✳</span>
           </div>
         </section>
+        <div className="tutorial-index-bar">
+          <span>01 / FIND YOUR RITUAL</span>
+          <p>Small details. Beautiful results.</p>
+          <a href="#guide-heading">
+            Explore the playbook <ChevronRight size={15} />
+          </a>
+        </div>
+        <div className="tutorial-filter-bar">
+          <div className="filter-pills" aria-label="Tutorial topics">
+            {["All guides", "Prep & fit", "Application", "Aftercare"].map(
+              (t) => (
+                <button
+                  key={t}
+                  aria-pressed={topic === t}
+                  onClick={() => setTopic(t)}
+                >
+                  {t === "All guides" ? "All lessons" : t}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+        <TutorialFilms topic={topic} query={query} onGuide={setActive} />
         <section className="tutorial-library" aria-labelledby="guide-heading">
           <div className="section-heading">
             <div>
@@ -192,19 +224,6 @@ export function TutorialStudio() {
             <span className="result-count" aria-live="polite">
               {filtered.length} guides
             </span>
-          </div>
-          <div className="filter-pills" aria-label="Tutorial topics">
-            {["All guides", "Prep & fit", "Application", "Aftercare"].map(
-              (t) => (
-                <button
-                  key={t}
-                  aria-pressed={topic === t}
-                  onClick={() => setTopic(t)}
-                >
-                  {t}
-                </button>
-              ),
-            )}
           </div>
           {filtered.length ? (
             <div className="guide-grid">

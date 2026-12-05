@@ -107,3 +107,20 @@ Implemented the mauve/floral-white/charcoal/peach direction with an original pho
 - New visual proof: `artifacts/refresh-home-desktop.jpg`, `artifacts/refresh-tutorial-desktop.jpg`, `artifacts/refresh-shop-desktop.jpg`, `artifacts/refresh-tutorial-mobile.jpg`.
 
 Not verified: physical touch devices, Safari/Firefox, screen-reader output, OS reduced-motion preference switching, automated pixel equality and frame-rate profiling. Actual admin login and live file upload were not repeated for this presentation change. Multi-image hover uses the second uploaded image when one exists; the current reference catalogue does not supply a second image for that browser check. Client video playback is not implemented because client-owned tutorial videos were not supplied.
+
+
+## December 5, 2026 — Tutorial video CMS
+
+Added an admin Tutorials workspace with direct video uploads, upload progress/cancellation, duration inspection, optional covers and English WebVTT captions, transcripts, sorting, draft/publish controls, replacement and recoverable archiving. Refined the public tutorial page with a photographic hero, topic filters, a film library and accessible video dialogs linked to the existing step readers. The backend tables/functions were successfully deployed to the existing Glazee **development** deployment; no production deployment was changed.
+
+Verified:
+- `npm test`: 23 tests passed in four files. Tutorial tests cover anonymous/non-admin denial, registered media and MIME checks, metadata validation, draft visibility, publishing, replacement, archive/restore, caption/transcript requirements and client file-size limits.
+- `npm run typecheck` and `npm run build` passed using Node.js 24.
+- Uploaded an actual two-second H.264 MP4 through the local demo editor. Duration inspection, preview, saving a draft, publishing, IndexedDB persistence across navigation and public playback worked. A missing transcript/caption produced the expected publish error. The QA lesson was archived after verification.
+- The player reached readyState 4 with a two-second duration, and Space started playback. The written transcript expanded and the related-guide button opened the correct reader.
+- Desktop (1280px) and mobile (375px/320px) layouts showed no page overflow. The 320px editor also had no internal horizontal overflow. Inspected dark-mode editor and player visuals, topic/search empty states, disabled initial Save, focus outlines, title/search/player autofocus, Escape dismissal and focus restoration. Updated the shared focus trap to include summary and native media controls.
+- Visual proof: `artifacts/tutorial-video-page.jpg` and `artifacts/tutorial-video-admin.jpg`. The admin screenshot is explicitly labelled as a local QA fixture, not client lesson content.
+
+Not verified: live Convex video/cover/caption upload and byte-range playback; browser caption rendering; network interruption/cancellation during a real remote upload; the broken-video retry UI; physical devices, Safari/Firefox, screen-reader output and pointer-hover interaction. Hover transitions were reviewed in CSS. Local MP4 upload/playback and backend test-harness checks passed, but they do not establish live storage behavior.
+
+Automatic approval review rejected the proposed live smoke test because it would create a temporary privileged Better Auth account and publish QA media on the shared development deployment, even with cleanup. Neither rejected command ran: no live QA account, upload or tutorial was created. That test requires explicit user approval. Owner admin provisioning remains the setup described in README section 4.

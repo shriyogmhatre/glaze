@@ -49,6 +49,10 @@ export type Catalog = {
   posts: CelebrityPost[];
   settings: Settings;
 };
-export type Dashboard = Catalog & { offers: Offer[]; bookings: Booking[] };
+export type Dashboard = Catalog & {
+  offers: Offer[];
+  bookings: Booking[];
+  videos?: import("./tutorial-media").TutorialVideo[];
+};
 export type CartItem = { productId: string; quantity: number };
 export type ProductInput = Omit<Product, "id">;

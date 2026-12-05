@@ -14,6 +14,7 @@ import {
   Settings,
   Star,
   Tag,
+  Film,
 } from "lucide-react";
 import {
   DemoAdmin,
@@ -26,12 +27,14 @@ import { ThemeToggle } from "@/components/site-shell";
 import { EmptyState, ErrorMessage, Modal, errorText } from "@/components/ui";
 import { money, indiaToday, validOffer } from "@/lib/commerce";
 import type { Product } from "@/lib/types";
+import { AdminTutorials } from "@/components/admin-tutorials";
 
 const sections = [
   { name: "Products", icon: Package },
   { name: "Categories", icon: Tag },
   { name: "Offers & Sales", icon: Percent },
   { name: "Celebrity Posts", icon: Star },
+  { name: "Tutorials", icon: Film },
   { name: "Bookings", icon: CalendarDays },
   { name: "Store settings", icon: Settings },
 ];
@@ -187,7 +190,7 @@ function Admin({ service }: { service: AdminService }) {
                 {section}
               </h1>
             </div>
-            {!["Bookings", "Store settings"].includes(section) && (
+            {!["Bookings", "Store settings", "Tutorials"].includes(section) && (
               <button
                 className="btn text-sm normal-case tracking-normal"
                 disabled={!service.ready}
@@ -204,55 +207,57 @@ function Admin({ service }: { service: AdminService }) {
               </button>
             )}
           </div>
-          <div className="mb-7 grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-5">
-            {[
-              {
-                label: "Total Products",
-                value: data.products.filter((p) => p.status !== "archived")
-                  .length,
-                note: "In your catalogue",
-              },
-              {
-                label: "Active Offers",
-                value: activeOffers,
-                note: "Available to customers",
-              },
-              {
-                label: "This Month’s Bookings",
-                value: data.bookings.filter(
-                  (b) =>
-                    b.date.startsWith(indiaToday().slice(0, 7)) &&
-                    b.status !== "cancelled",
-                ).length,
-                note: "Trial appointments",
-              },
-              {
-                label: "Pending Bookings",
-                value: data.bookings.filter((b) => b.status === "pending")
-                  .length,
-                note: "Needs attention",
-              },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className={`rounded-[32px] border p-5 ${index === 0 ? "border-sage bg-sage text-white" : "border-line bg-surface"}`}
-              >
-                <p
-                  className={`mb-5 text-xs ${index === 0 ? "text-white/75" : "text-muted"}`}
+          {section !== "Tutorials" && (
+            <div className="mb-7 grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-5">
+              {[
+                {
+                  label: "Total Products",
+                  value: data.products.filter((p) => p.status !== "archived")
+                    .length,
+                  note: "In your catalogue",
+                },
+                {
+                  label: "Active Offers",
+                  value: activeOffers,
+                  note: "Available to customers",
+                },
+                {
+                  label: "This Month’s Bookings",
+                  value: data.bookings.filter(
+                    (b) =>
+                      b.date.startsWith(indiaToday().slice(0, 7)) &&
+                      b.status !== "cancelled",
+                  ).length,
+                  note: "Trial appointments",
+                },
+                {
+                  label: "Pending Bookings",
+                  value: data.bookings.filter((b) => b.status === "pending")
+                    .length,
+                  note: "Needs attention",
+                },
+              ].map((stat, index) => (
+                <div
+                  key={stat.label}
+                  className={`rounded-[32px] border p-5 ${index === 0 ? "border-sage bg-sage text-white" : "border-line bg-surface"}`}
                 >
-                  {stat.label}
-                </p>
-                <p className="text-4xl">
-                  {String(stat.value).padStart(2, "0")}
-                </p>
-                <p
-                  className={`mt-1 text-xs ${index === 0 ? "text-white/60" : "text-muted"}`}
-                >
-                  {stat.note}
-                </p>
-              </div>
-            ))}
-          </div>
+                  <p
+                    className={`mb-5 text-xs ${index === 0 ? "text-white/75" : "text-muted"}`}
+                  >
+                    {stat.label}
+                  </p>
+                  <p className="text-4xl">
+                    {String(stat.value).padStart(2, "0")}
+                  </p>
+                  <p
+                    className={`mt-1 text-xs ${index === 0 ? "text-white/60" : "text-muted"}`}
+                  >
+                    {stat.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
           {error && (
             <div className="mb-6">
               <ErrorMessage>{error}</ErrorMessage>
@@ -262,6 +267,8 @@ function Admin({ service }: { service: AdminService }) {
             <p className="py-16" role="status">
               Loading your studio…
             </p>
+          ) : section === "Tutorials" ? (
+            <AdminTutorials imageUpload={service.upload} />
           ) : section === "Products" ? (
             <div className="overflow-hidden rounded-[32px] border border-line bg-surface">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line/40 px-5 py-5">
