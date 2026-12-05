@@ -3,6 +3,7 @@ import { Providers } from "@/components/store-provider";
 import { MotionProvider } from "@/components/motion";
 import "./fonts.css";
 import "./globals.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   title: { default: "Glazee — Wear art. Own it.", template: "%s | Glazee" },

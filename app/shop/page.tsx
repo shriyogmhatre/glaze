@@ -73,7 +73,7 @@ function Shop() {
             Loading the collection…
           </p>
         ) : displayed.length ? (
-          <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="editorial-products">
             {displayed.map((product, index) => (
               <ProductCard
                 key={product.id}

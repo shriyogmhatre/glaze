@@ -93,3 +93,17 @@ Verification:
 Reduced-motion guards were reviewed in both CSS and React, including runtime preference-change cancellation for reveals. The available browser controls do not expose a reduced-motion override, so an actual OS preference change was **not exercised end-to-end**. Physical-device, Safari/Firefox, screen-reader and frame-rate/performance profiling remain unverified. Live administrator sign-in was not repeated for this visual-only change; protected admin dialogs were checked in isolated demo mode.
 
 Proof: [Animated home desktop](artifacts/motion-home-desktop.jpg), [home mobile](artifacts/motion-home-mobile.jpg), [shop desktop](artifacts/motion-shop-desktop.jpg).
+
+## 5 December 2026 — Glazee editorial refresh
+
+Implemented the mauve/floral-white/charcoal/peach direction with an original photo-led hero, SVG nail artwork, CMS-backed merchandising and moodboard, redesigned product cards, and a searchable six-topic tutorial studio. The tutorial reader provides step progress, previous/next controls and a completion state. No competitor assets, fake video controls, discounts, ratings or customer counts were added. Existing Convex and auth code is unchanged.
+
+- First production build and the existing 18 backend/commerce tests passed; final production build/typecheck also passed after refinements.
+- Eight route surfaces checked in dark mode at 1440px, 375px and 320px with no page overflow. Light mode and mobile tutorial readers also inspected. Decorative hero orbits are clipped to prevent horizontal scrolling.
+- Confirmed tutorial-search autofocus without forced scrolling, case-insensitive search, no-results feedback/reset, application-topic filtering (two guides), guide completion, disabled Previous on the first step, reader-heading focus and visible 3px focus outlines. Escape dismisses readers and restores the trigger.
+- Confirmed homepage category filtering, first-click product quick view, quantity autofocus/disabled decrement, add-to-bag, invalid coupon errors and shipping-name autofocus. Temporary cart changes were removed. No live catalogue or booking records were created or edited.
+- Interactive reveal containers now fade without translation: cancelling an entrance on focus can no longer shift a target between pointer-down and pointer-up. Noninteractive editorial elements retain subtle movement. Hover/focus quick-view treatment and existing reduced-motion guards are retained.
+- Header and footer theme buttons were checked together: both update correctly when either one switches the theme.
+- New visual proof: `artifacts/refresh-home-desktop.jpg`, `artifacts/refresh-tutorial-desktop.jpg`, `artifacts/refresh-shop-desktop.jpg`, `artifacts/refresh-tutorial-mobile.jpg`.
+
+Not verified: physical touch devices, Safari/Firefox, screen-reader output, OS reduced-motion preference switching, automated pixel equality and frame-rate profiling. Actual admin login and live file upload were not repeated for this presentation change. Multi-image hover uses the second uploaded image when one exists; the current reference catalogue does not supply a second image for that browser check. Client video playback is not implemented because client-owned tutorial videos were not supplied.

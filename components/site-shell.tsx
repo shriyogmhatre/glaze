@@ -29,12 +29,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const isShop = path === "/shop";
   const isCart = path === "/cart";
-  const navigationLinks =
-    isShop || isCart
-      ? links
-          .slice(0, 4)
-          .map(([name, href]) => [name === "About" ? "About Us" : name, href])
-      : links;
+  const navigationLinks = links;
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -55,7 +50,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </a>
       <nav
         aria-label="Main navigation"
-        className={`fixed left-0 top-0 z-50 w-full ${isCart ? "cart-navigation" : ""}`}
+        className={`studio-nav fixed left-0 top-0 z-50 w-full ${isCart ? "cart-navigation" : ""}`}
       >
         <div
           className={`bg-sage px-3 py-2 text-center text-white ${isCart ? "text-[11px] font-semibold tracking-[.16em] sm:text-xs" : isShop ? "text-[10px] font-medium uppercase tracking-[.2em] sm:text-xs" : "text-xs font-medium tracking-wider sm:text-sm"}`}
@@ -74,20 +69,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
             >
               <Menu size={24} />
             </button>
-            <Link
-              href="/"
-              className={
-                "brand-logo " +
-                (isShop
-                  ? "text-3xl font-semibold tracking-[-.08em]"
-                  : isCart
-                    ? "text-4xl font-semibold tracking-[-.06em] text-sage"
-                    : "font-serif text-3xl font-semibold tracking-tighter")
-              }
-              aria-label="Glazee home"
-            >
-              {isShop || isCart ? "Glazee" : "GLAZEE"}
-              {isCart && <span className="text-gold">.</span>}
+            <Link href="/" className="brand-logo" aria-label="Glazee home">
+              glazee<span aria-hidden="true">✳</span>
             </Link>
             <div className="hidden items-center gap-6 md:flex lg:gap-10">
               {navigationLinks.map(([name, href]) => (
@@ -109,6 +92,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ))}
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <button
                 className="icon-btn"
                 aria-label="Search products"
@@ -216,6 +200,14 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
+    const sync = () =>
+      setDark(document.documentElement.dataset.theme === "dark");
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "glazee-theme") return;
+      document.documentElement.dataset.theme =
+        event.newValue === "dark" ? "dark" : "light";
+      sync();
+    };
     try {
       const saved = localStorage.getItem("glazee-theme") === "dark";
       setDark(saved);
@@ -223,6 +215,12 @@ export function ThemeToggle() {
     } catch {
       /* Keep the reference light theme when storage is unavailable. */
     }
+    window.addEventListener("glazee-theme-change", sync);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("glazee-theme-change", sync);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
   const toggle = () => {
     const next = !dark;
@@ -233,6 +231,7 @@ export function ThemeToggle() {
     } catch {
       /* The theme still applies for this visit. */
     }
+    window.dispatchEvent(new Event("glazee-theme-change"));
   };
   return (
     <button

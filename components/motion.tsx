@@ -46,9 +46,17 @@ export function Reveal({
         observer.disconnect();
         if (preference.matches || element.contains(document.activeElement))
           return;
+        // Keep interactive targets stationary: cancelling a translated reveal
+        // on focus can otherwise move a button between pointer-down and -up.
+        const interactive = element.querySelector(
+          "a, button, input, select, textarea, [tabindex]",
+        );
         animation = element.animate(
           [
-            { opacity: 0, transform: "translateY(20px)" },
+            {
+              opacity: 0,
+              transform: interactive ? "none" : "translateY(20px)",
+            },
             { opacity: 1, transform: "none" },
           ],
           {

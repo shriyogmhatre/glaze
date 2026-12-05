@@ -1,12 +1,13 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import { Heart, ImageOff, Minus, Plus } from "lucide-react";
+import { Heart, ImageOff, Minus, Plus, Eye } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { money } from "@/lib/commerce";
 import { useStore } from "./store-provider";
 import { Modal } from "./ui";
 import { Reveal } from "./motion";
+import { NailIllustration } from "./nail-illustration";
 
 export function ProductArt({
   product,
@@ -44,10 +45,10 @@ export function ProductArt({
           <span>Image unavailable</span>
         </div>
       ) : (
-        <>
-          <div className="absolute inset-5 rounded-[22px] border border-white/45 opacity-60" />
-          <div className="absolute left-1/2 top-1/2 h-44 w-24 -translate-x-1/2 -translate-y-1/2 rotate-[-12deg] rounded-[48%_48%_42%_42%] border border-white/65 bg-white/20 shadow-[10px_14px_20px_rgba(61,65,57,.12)]" />
-        </>
+        <div className="product-placeholder">
+          <NailIllustration colors={product.colors} />
+          <span>Studio colour study</span>
+        </div>
       )}
       {home && <span className="sr-only">Handcrafted press-on nails</span>}
     </div>
@@ -70,31 +71,35 @@ export function ProductCard({
   return (
     <Reveal
       as="article"
-      delay={(index % 4) * 65}
-      className={`group ${home ? "min-w-[230px] snap-start sm:min-w-[255px]" : ""}`}
+      delay={(index % 4) * 60}
+      className={`product-tile group ${home ? "product-tile-home" : ""}`}
     >
-      <div className="relative">
+      <div className="product-media">
         <button
-          className="block w-full rounded-[28px] text-left shadow-sm transition duration-500 group-hover:-translate-y-1 group-hover:shadow-xl"
+          className="product-view"
           aria-label={`View ${product.name}`}
           onClick={() => onOpen(product)}
         >
-          <ProductArt
-            product={product}
-            className="aspect-[4/5] w-full rounded-[28px]"
-            home={home}
-          />
+          <ProductArt product={product} className="product-cover" home={home} />
+          {product.images[1] && (
+            <Image
+              src={product.images[1].url}
+              alt={product.images[1].alt || `${product.name}, alternate view`}
+              fill
+              sizes="(max-width:639px) 50vw,25vw"
+              className="product-alternate object-cover"
+              unoptimized={product.images[1].url.startsWith("data:")}
+            />
+          )}
         </button>
-        <span
-          className={`pointer-events-none absolute left-4 top-4 max-w-[65%] rounded-full bg-white/80 px-3 py-1 text-[10px] uppercase text-[#3d4139] backdrop-blur-md ${home ? "font-semibold tracking-widest" : "font-normal tracking-[.18em]"}`}
-        >
-          {unavailable ? "Sold out" : product.tag || product.category}
+        <span className="product-label">
+          {unavailable ? "Sold out" : product.tag || "The studio edit"}
         </span>
         <button
           aria-label={`${saved ? "Remove" : "Wishlist"} ${product.name}`}
           aria-pressed={saved}
           onClick={() => toggleWishlist(product.id)}
-          className="absolute right-4 top-4 rounded-full bg-white/70 p-2.5 text-[#3d4139] shadow-sm transition hover:bg-white hover:text-red-400"
+          className={`product-heart ${saved ? "is-saved" : ""}`}
         >
           <Heart
             key={String(saved)}
@@ -104,56 +109,42 @@ export function ProductCard({
           />
         </button>
         <button
-          disabled={unavailable || !ready}
-          onClick={() => addToCart(product)}
-          className={`quick-add absolute inset-x-4 bottom-4 flex translate-y-4 items-center justify-center gap-2 rounded-2xl bg-[#3d4139] py-3 text-xs font-semibold uppercase text-white opacity-0 transition hover:bg-[#828e75] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 ${home ? "tracking-widest" : "tracking-[.16em]"}`}
+          className="product-peek"
+          onClick={() => onOpen(product)}
+          aria-label={`Quick view ${product.name}`}
         >
-          <Plus size={16} />
-          {home ? "Quick add" : "Add to cart"}
+          <Eye size={16} /> Quick view
         </button>
       </div>
-      {home ? (
-        <>
-          <div className="mt-5 px-1 text-center">
-            <button
-              onClick={() => onOpen(product)}
-              className="font-serif text-lg font-medium tracking-tight transition hover:text-sage"
-            >
-              {product.name}
-            </button>
-            <p className="mt-1 text-sm font-medium text-sage">
-              {money(product.price)}
-            </p>
+      <div className="product-info">
+        <p className="product-category">{product.category}</p>
+        <div className="product-title-row">
+          <h2>
+            <button onClick={() => onOpen(product)}>{product.name}</button>
+          </h2>
+          <span className="product-price">{money(product.price)}</span>
+        </div>
+        <div className="product-bottom">
+          <div className="colour-dots" aria-label="Collection colour palette">
+            {product.colors.slice(0, 3).map((color, i) => (
+              <span key={i} style={{ background: color }} />
+            ))}
           </div>
           <button
-            className="btn mt-4 w-full py-3 text-xs tracking-[.16em]"
+            className="product-add"
             disabled={unavailable || !ready}
             onClick={() => addToCart(product)}
+            aria-label={`Add ${product.name} to cart`}
           >
-            {unavailable ? "Sold out" : "Add to cart"}
+            <Plus size={15} />
+            {unavailable ? "Sold out" : "Add to bag"}
           </button>
-        </>
-      ) : (
-        <div className="flex items-start justify-between gap-3 px-1 pt-4">
-          <div>
-            <h2 className="text-2xl">
-              <button
-                onClick={() => onOpen(product)}
-                className="text-left hover:text-sage"
-              >
-                {product.name}
-              </button>
-            </h2>
-            <p className="mt-1 text-sm text-muted">{product.category}</p>
-          </div>
-          <p className="whitespace-nowrap pt-1 text-sm font-semibold text-sage">
-            {money(product.price)}
-          </p>
         </div>
-      )}
+      </div>
     </Reveal>
   );
 }
+
 export function QuickView({
   product,
   onClose,

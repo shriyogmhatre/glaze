@@ -2,7 +2,7 @@
 
 Source repository: [shriyogmhatre/glaze](https://github.com/shriyogmhatre/glaze).
 
-Next.js App Router storefront and Convex CMS, recreated from the five screens in the supplied MagicPath canvas. The design calls the brand **Glazee**, so that spelling is preserved. Original artwork, nail photographs, Cormorant Garamond font files, sage palette, rounded cards, and page structure are included locally.
+Next.js App Router storefront with a Convex product CMS and Better Auth. The current Glazee design uses dusty mauve (`#C9A9C5`), floral white (`#FFFAF0`), charcoal (`#313131`) and peach accents (`#FEC89A`), with Cormorant Garamond display type and Inter interface text. Photography and fonts are self-hosted; instructional artwork is original SVG.
 
 ## What you need
 
@@ -245,17 +245,21 @@ Trial reservations are functional in Convex and in the isolated demo. The server
 
 The additional about/tutorial pages follow the visual style; they were not separate screens in the canvas. Store policies are visibly marked as pending launch approval instead of inventing legal terms. Replace the original design’s sample testimonials and celebrity content with approved client content before launch.
 
-## Typography
+## Design and tutorial studio
 
-Typography is matched to the reference's Cormorant Garamond, serif product/logo styles, and Inter checkout text. Font weights, responsive sizes, line-heights, letter-spacing, and casing were compared against the rendered MagicPath screens and their responsive source styles. The measured heading values are recorded in `artifacts/typography-headings.json`; see `QA.md` for the comparison details.
+The homepage has a photo-led editorial hero, orbital detailing, category filters, CMS-driven product cards, a studio moodboard, a tutorial preview and FAQs. Product cards keep prices and add-to-bag actions visible, support wishlists and quick view, and reveal an alternate uploaded image when available. Products without photography show an explicitly labelled colour study rather than unrelated stock photos.
+
+`/tutorial` contains six searchable, topic-filtered illustrated guides: preparation, glue, tabs, removal, sizing and care. Each opens an accessible step reader with progress, previous/next controls and completion feedback. Content lives in `lib/tutorials.ts`; presentation is in `components/tutorial-studio.tsx` and `app/studio.css`. These are illustrated instructions, not video players; client-owned videos can be integrated when supplied. Application and removal guidance defers to the actual adhesive/kit instructions.
+
+The original MagicPath foundation has been refreshed in response to the December 2026 design brief. Current references: [Nailcissist tutorial organisation](https://nailcissist.com/pages/tutorials), [Nailknack merchandising](https://nailknack.com/), [BTArtbox product-card reference](https://btartboxnails.com/collections/press-on-nails), [SOEZI brand reference](https://www.soezi.in/), and [Shopify’s current ecommerce UX guidance](https://www.shopify.com/blog/ux-design-trends). Competitor photography, logos, claims and review counts are not included. Earlier typography measurements in `artifacts/typography-headings.json` document the original design, not the current refreshed layouts.
 
 ## Animation and reduced motion
 
-The interface uses lazy-loaded [Motion for React](https://motion.dev/docs/react-lazy-motion) for hero/background crossfades, testimonials and FAQ expansion. Shared `Reveal` components add small, once-only viewport entrances to product cards, editorial sections and supporting pages. Server-rendered reveal content stays visible before JavaScript; focusing a control cancels its reveal immediately.
+The interface uses lazy-loaded [Motion for React](https://motion.dev/docs/react-lazy-motion) for FAQ expansion and shared transitions. `Reveal` components add once-only viewport entrances to editorial content. Interactive containers fade without moving their hit targets; focusing a control cancels its reveal immediately. Server-rendered reveal content stays visible before JavaScript.
 
-Buttons, navigation links, wishlists, cart badges, native dialogs and form steps use short CSS transitions. The hero has explicit play/pause controls and pauses while hovered, keyboard-focused or in a background tab. Manual slide changes pause autoplay. No route-wide animation delays navigation or input focus.
+Buttons, navigation links, wishlists, cart badges, native dialogs and form steps use short CSS transitions. Product photography and guide illustrations respond to hover/focus. Step changes preserve immediate input or reading-heading focus, and header/footer theme controls stay synchronized.
 
-`prefers-reduced-motion` disables scroll reveals and artwork drift, prevents hero autoplay, and makes interactive Motion transitions immediate. Settings live in `components/motion.tsx`, `components/motion-features.ts`, `app/page.tsx` and `app/globals.css`. The accessibility approach follows [Motion’s reduced-motion guidance](https://motion.dev/docs/react-accessibility). Browser verification and limits are recorded in `QA.md`.
+`prefers-reduced-motion` disables viewport reveals and makes interactive Motion transitions immediate. Settings live in `components/motion.tsx`, `components/motion-features.ts`, `app/globals.css` and `app/studio.css`. The accessibility approach follows [Motion’s reduced-motion guidance](https://motion.dev/docs/react-accessibility). Browser verification and limits are recorded in `QA.md`.
 
 ## Validation
 
