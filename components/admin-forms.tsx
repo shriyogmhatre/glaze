@@ -6,6 +6,8 @@ import type { AdminService } from "./admin-service";
 import type { Category, CelebrityPost, Offer, Product } from "@/lib/types";
 import { slugify } from "@/lib/commerce";
 import { ErrorMessage, errorText, Modal } from "./ui";
+import { MediaPicker } from "./media/media-picker";
+import { useStore } from "./store-provider";
 
 type ImageValue = Product["images"][number];
 export function ImageUpload({
@@ -23,6 +25,8 @@ export function ImageUpload({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [picker, setPicker] = useState(false);
+  const { mode } = useStore();
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     if (images.length + files.length > (multiple ? 6 : 1)) {
@@ -120,6 +124,22 @@ export function ImageUpload({
             }}
           />
         </label>
+      )}
+      {mode === "live" && images.length < (multiple ? 6 : 1) && (
+        <button
+          type="button"
+          className="btn btn-outline"
+          disabled={busy}
+          onClick={() => setPicker(true)}
+        >
+          Choose from Media Library
+        </button>
+      )}
+      {picker && (
+        <MediaPicker
+          onClose={() => setPicker(false)}
+          onSelect={(image) => onChange([...images, image])}
+        />
       )}
       {error && <ErrorMessage>{error}</ErrorMessage>}
     </div>

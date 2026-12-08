@@ -10,7 +10,7 @@ export type Product = {
   featured: boolean;
   tag?: string;
   colors: string[];
-  images: { url: string; storageId?: string; alt: string }[];
+  images: { url: string; storageId?: string; mediaId?: string; alt: string }[];
 };
 export type Category = {
   id: string;
@@ -42,7 +42,16 @@ export type Booking = {
   notes: string;
   status: "pending" | "confirmed" | "cancelled";
 };
-export type Settings = { announcement: string; acceptingBookings: boolean };
+export type Settings = {
+  announcement: string;
+  acceptingBookings: boolean;
+  heroTitle?: string;
+  heroAccent?: string;
+  heroTail?: string;
+  heroDescription?: string;
+  heroMediaId?: string;
+  heroMediaUrl?: string;
+};
 export type Catalog = {
   products: Product[];
   categories: Category[];

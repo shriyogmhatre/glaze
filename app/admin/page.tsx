@@ -15,6 +15,7 @@ import {
   Star,
   Tag,
   Film,
+  Images,
 } from "lucide-react";
 import {
   DemoAdmin,
@@ -28,6 +29,7 @@ import { EmptyState, ErrorMessage, Modal, errorText } from "@/components/ui";
 import { money, indiaToday, validOffer } from "@/lib/commerce";
 import type { Product } from "@/lib/types";
 import { AdminTutorials } from "@/components/admin-tutorials";
+import { MediaPicker } from "@/components/media/media-picker";
 
 const sections = [
   { name: "Products", icon: Package },
@@ -56,6 +58,11 @@ function Admin({ service }: { service: AdminService }) {
   const [archive, setArchive] = useState<Product | null>(null);
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const [heroImage, setHeroImage] = useState({
+    mediaId: data.settings.heroMediaId,
+    url: data.settings.heroMediaUrl,
+  });
+  const [heroPicker, setHeroPicker] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const products = data.products.filter(
@@ -93,6 +100,12 @@ function Admin({ service }: { service: AdminService }) {
         Overview
       </h2>
       <nav aria-label="Admin sections" className="space-y-1">
+        <Link
+          href="/admin/media"
+          className="flex w-full items-center gap-3 rounded-r-full border-l-4 border-transparent px-3 py-3 text-left text-[15px] leading-normal transition hover:bg-sage/10"
+        >
+          <Images size={18} /> Media Library
+        </Link>
         {sections.map(({ name, icon: Icon }) => (
           <button
             key={name}
@@ -627,12 +640,105 @@ function Admin({ service }: { service: AdminService }) {
                     service.saveSettings({
                       announcement: String(form.get("announcement")).trim(),
                       acceptingBookings: form.get("acceptingBookings") === "on",
+                      heroTitle: String(form.get("heroTitle") ?? "").trim(),
+                      heroAccent: String(form.get("heroAccent") ?? "").trim(),
+                      heroTail: String(form.get("heroTail") ?? "").trim(),
+                      heroDescription: String(
+                        form.get("heroDescription") ?? "",
+                      ).trim(),
+                      heroMediaId: heroImage.mediaId,
+                      heroMediaUrl: heroImage.url,
                     }),
                   "Store settings saved.",
                 );
               }}
             >
               <h2 className="text-3xl">The finishing touches</h2>
+              <div className="space-y-4 border-b border-line pb-6">
+                <h3 className="text-2xl">Homepage hero</h3>
+                <p className="text-sm text-muted">
+                  Update the words and choose a published image while keeping
+                  the current layout.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="form-label">
+                    First line
+                    <input
+                      className="field"
+                      name="heroTitle"
+                      maxLength={80}
+                      required
+                      defaultValue={data.settings.heroTitle || "Your next"}
+                    />
+                  </label>
+                  <label className="form-label">
+                    Highlighted line
+                    <input
+                      className="field"
+                      name="heroAccent"
+                      maxLength={80}
+                      required
+                      defaultValue={data.settings.heroAccent || "obsession."}
+                    />
+                  </label>
+                </div>
+                <label className="form-label">
+                  Last line
+                  <input
+                    className="field"
+                    name="heroTail"
+                    maxLength={80}
+                    required
+                    defaultValue={data.settings.heroTail || "On hand."}
+                  />
+                </label>
+                <label className="form-label">
+                  Introduction
+                  <textarea
+                    className="field"
+                    name="heroDescription"
+                    maxLength={300}
+                    required
+                    defaultValue={
+                      data.settings.heroDescription ||
+                      "Tiny canvases. Endless possibilities. Meet handcrafted press-ons that make every gesture a little more you."
+                    }
+                  />
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setHeroPicker(true)}
+                    disabled={mode !== "live"}
+                  >
+                    Choose hero image
+                  </button>
+                  {heroImage.url && (
+                    <img
+                      src={heroImage.url}
+                      alt="Selected homepage hero"
+                      className="h-16 w-24 rounded-lg object-cover"
+                    />
+                  )}
+                  {heroImage.mediaId && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() =>
+                        setHeroImage({ mediaId: undefined, url: undefined })
+                      }
+                    >
+                      Use original image
+                    </button>
+                  )}
+                </div>
+                {mode === "demo" && (
+                  <p className="text-xs text-muted">
+                    Connect Convex and R2 to choose a shared hero image.
+                  </p>
+                )}
+              </div>
               <label className="form-label">
                 Announcement bar
                 <input
@@ -668,6 +774,14 @@ function Admin({ service }: { service: AdminService }) {
         >
           <div className="flex min-h-[65vh] flex-col">{navigation}</div>
         </Modal>
+      )}
+      {heroPicker && (
+        <MediaPicker
+          onClose={() => setHeroPicker(false)}
+          onSelect={(image) =>
+            setHeroImage({ mediaId: image.mediaId, url: image.url })
+          }
+        />
       )}
       {editing && (
         <ProductForm

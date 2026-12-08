@@ -12,12 +12,24 @@ export async function hydrateProduct(ctx: QueryCtx, product: Doc<"products">) {
     images: await Promise.all(
       product.images.map(async (image) => ({
         ...image,
-        url: image.storageId
-          ? ((await ctx.storage.getUrl(image.storageId)) ?? "")
-          : image.url,
+        url: image.mediaId
+          ? await mediaImageUrl(ctx, image.mediaId)
+          : image.storageId
+            ? ((await ctx.storage.getUrl(image.storageId)) ?? "")
+            : image.url,
       })),
     ),
   };
+}
+async function mediaImageUrl(
+  ctx: QueryCtx,
+  id: import("./_generated/dataModel").Id<"media">,
+) {
+  const media = await ctx.db.get(id);
+  if (!media || media.status !== "published" || !media.variants.length)
+    return "";
+  const base = process.env.R2_PUBLIC_BASE_URL;
+  return base ? `${base.replace(/\/$/, "")}/${media.variants.at(-1)!.key}` : "";
 }
 export async function getCatalog(ctx: QueryCtx, all = false) {
   const products = all
@@ -56,6 +68,14 @@ export async function getCatalog(ctx: QueryCtx, all = false) {
       ? {
           announcement: settings.announcement,
           acceptingBookings: settings.acceptingBookings,
+          heroTitle: settings.heroTitle,
+          heroAccent: settings.heroAccent,
+          heroTail: settings.heroTail,
+          heroDescription: settings.heroDescription,
+          heroMediaId: settings.heroMediaId,
+          heroMediaUrl: settings.heroMediaId
+            ? await mediaImageUrl(ctx, settings.heroMediaId)
+            : undefined,
         }
       : seed.settings,
   };

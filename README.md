@@ -12,6 +12,7 @@ Next.js App Router storefront with a Convex product and tutorial-video CMS and B
 | Git + GitHub access                                    | Yes for cloning/pushing     | Download the source and save changes.                                             |
 | [Convex](https://dashboard.convex.dev)                 | For the shared CMS          | Database, live product updates, administrator authentication, images and tutorial videos. |
 | Better Auth                                            | Included in the code        | Runs inside Convex; no separate account or Clerk application is needed.           |
+| [Cloudflare R2](https://developers.cloudflare.com/r2/) | For the new Media Library   | Private originals, public image variants and short videos.                       |
 | [Vercel](https://vercel.com)                           | When publishing the website | Host the Next.js frontend. Another compatible Node host can also be used.         |
 | [Resend](https://resend.com) + a sender domain you own | Optional                    | Send self-service password-reset emails.                                          |
 
@@ -276,6 +277,14 @@ The interface uses lazy-loaded [Motion for React](https://motion.dev/docs/react-
 Buttons, navigation links, wishlists, cart badges, native dialogs and form steps use short CSS transitions. Product photography and guide illustrations respond to hover/focus. Step changes preserve immediate input or reading-heading focus, and header/footer theme controls stay synchronized.
 
 `prefers-reduced-motion` disables viewport reveals and makes interactive Motion transitions immediate. Settings live in `components/motion.tsx`, `components/motion-features.ts`, `app/globals.css` and `app/studio.css`. The accessibility approach follows [Motion’s reduced-motion guidance](https://motion.dev/docs/react-accessibility). Browser verification and limits are recorded in `QA.md`.
+
+## Central Media Library (Cloudflare R2)
+
+An additive Media Library is available at `/admin/media` after Cloudflare R2 is configured. It stores private originals, creates 480/960/1600-pixel WebP variants for images, and lets an approved admin preview drafts and publish verified files. It supports JPEG/PNG/WebP images up to 10 MB and MP4/WebM videos up to 30 MB. The Product editor and homepage hero can reuse published Media Library images while existing Convex uploads remain compatible. The separate Tutorial video editor still uses Convex File Storage.
+
+R2 requires two buckets, a scoped API token, a public custom domain and server-only variables. Copy placeholders from `.env.example`; set `MEDIA_API_SECRET` and `R2_PUBLIC_BASE_URL` in both the Next.js server and the Convex deployment. See [Cloudflare setup](docs/cloudflare-r2-setup.md), [architecture and exact implementation limits](docs/media-architecture.md), [admin guide](docs/media-management-guide.md), [migration](docs/media-migration.md) and [performance](docs/performance-optimization.md).
+
+Cloudflare credentials have not been provided, so the R2 upload path has not been verified against a live bucket. This implementation does not include scheduled publishing, gallery/service editors and broader homepage controls or automatic orphan cleanup; the architecture document lists all remaining gaps. Existing admin features and site content continue to work.
 
 ## Validation
 

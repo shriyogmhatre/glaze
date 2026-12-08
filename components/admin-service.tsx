@@ -251,6 +251,7 @@ export function ConnectedAdmin({
           images: product.images.map((image) => ({
             ...image,
             storageId: image.storageId as Id<"_storage"> | undefined,
+            mediaId: image.mediaId as Id<"media"> | undefined,
           })),
         },
       });
@@ -276,7 +277,8 @@ export function ConnectedAdmin({
       await saveOffer({ ...value, id: id as Id<"offers"> | undefined });
     },
     saveSettings: async (settings) => {
-      await saveSettings(settings);
+      const {heroMediaUrl:_heroMediaUrl,heroMediaId,...rest}=settings;
+      await saveSettings({...rest,heroMediaId:heroMediaId as Id<"media"> | undefined});
     },
     updateBooking: async (id, status) => {
       await updateBooking({ id: id as Id<"bookings">, status });

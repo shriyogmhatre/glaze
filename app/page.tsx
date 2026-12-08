@@ -50,15 +50,15 @@ export default function Home() {
               <span /> THE ART OF A LITTLE EXTRA
             </p>
             <h1>
-              Your next
+              {catalog.settings.heroTitle || "Your next"}
               <br />
-              <em>obsession.</em>
+              <em>{catalog.settings.heroAccent || "obsession."}</em>
               <br />
-              On hand.
+              {catalog.settings.heroTail || "On hand."}
             </h1>
             <p className="hero-description">
-              Tiny canvases. Endless possibilities. Meet handcrafted press-ons
-              that make every gesture a little more you.
+              {catalog.settings.heroDescription ||
+                "Tiny canvases. Endless possibilities. Meet handcrafted press-ons that make every gesture a little more you."}
             </p>
             <div className="hero-actions">
               <Link href="/shop" className="btn">
@@ -82,8 +82,8 @@ export default function Home() {
             <div className="orbital-ring ring-two" />
             <div className="hero-photo">
               <Image
-                src="/images/new-arrival.jpg"
-                alt="Soft blush manicure, styled for everyday moments"
+                src={catalog.settings.heroMediaUrl || "/images/new-arrival.jpg"}
+                alt="Glazee featured manicure"
                 fill
                 priority
                 sizes="(max-width:767px) 100vw,50vw"

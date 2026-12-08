@@ -4,6 +4,7 @@ import { v } from "convex/values";
 export const image = v.object({
   url: v.string(),
   storageId: v.optional(v.id("_storage")),
+  mediaId: v.optional(v.id("media")),
   alt: v.string(),
 });
 export const productFields = {
@@ -46,6 +47,60 @@ export const tutorialFields = {
   captionsStorageId: v.optional(v.id("_storage")),
 };
 export default defineSchema({
+  media: defineTable({
+    key: v.string(),
+    fileName: v.string(),
+    title: v.string(),
+    alt: v.string(),
+    description: v.string(),
+    kind: v.union(v.literal("image"), v.literal("video")),
+    category: v.union(
+      v.literal("Gallery"),
+      v.literal("Services"),
+      v.literal("Banners"),
+      v.literal("Products"),
+      v.literal("Videos"),
+      v.literal("Collections"),
+      v.literal("General"),
+    ),
+    tags: v.array(v.string()),
+    searchText: v.string(),
+    contentType: v.string(),
+    size: v.number(),
+    width: v.optional(v.number()),
+    height: v.optional(v.number()),
+    variants: v.array(
+      v.object({
+        key: v.string(),
+        width: v.number(),
+        height: v.number(),
+        size: v.number(),
+        contentType: v.string(),
+      }),
+    ),
+    checksum: v.string(),
+    status: v.union(
+      v.literal("uploading"),
+      v.literal("draft"),
+      v.literal("published"),
+      v.literal("archived"),
+      v.literal("failed"),
+    ),
+    owner: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    publishedAt: v.optional(v.number()),
+    sessionExpiresAt: v.number(),
+    version: v.number(),
+  })
+    .index("by_status", ["status"])
+    .index("by_category_status", ["category", "status"])
+    .index("by_key", ["key"])
+    .index("by_checksum", ["checksum"])
+    .searchIndex("search_content", {
+      searchField: "searchText",
+      filterFields: ["status", "category", "kind"],
+    }),
   tutorials: defineTable(tutorialFields).index("by_status", ["status"]),
   tutorialUploads: defineTable({
     storageId: v.id("_storage"),
@@ -97,6 +152,11 @@ export default defineSchema({
     key: v.literal("store"),
     announcement: v.string(),
     acceptingBookings: v.boolean(),
+    heroTitle: v.optional(v.string()),
+    heroAccent: v.optional(v.string()),
+    heroTail: v.optional(v.string()),
+    heroDescription: v.optional(v.string()),
+    heroMediaId: v.optional(v.id("media")),
   }).index("by_key", ["key"]),
   subscribers: defineTable({ email: v.string() }).index("by_email", ["email"]),
 });

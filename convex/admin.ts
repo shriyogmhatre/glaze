@@ -12,7 +12,19 @@ async function checkImage(
   ctx: MutationCtx,
   storageId?: Id<"_storage">,
   url = "",
+  mediaId?: Id<"media">,
 ) {
+  if (mediaId) {
+    const media = await ctx.db.get(mediaId);
+    if (
+      !media ||
+      media.kind !== "image" ||
+      media.status !== "published" ||
+      !media.variants.length
+    )
+      throw new ConvexError("Choose a published image from the media library.");
+    return;
+  }
   if (!storageId) {
     if (!/^\/images\/[a-z-]+\.jpg$/.test(url))
       throw new ConvexError("Upload an image from your device.");
@@ -122,7 +134,7 @@ export const saveProduct = mutation({
       throw new ConvexError("Invalid product colours.");
     for (const image of product.images) {
       assertText(image.alt, "Image description", 200);
-      await checkImage(ctx, image.storageId, image.url);
+      await checkImage(ctx, image.storageId, image.url, image.mediaId);
     }
     if (id) {
       if (!(await ctx.db.get(id)))
@@ -219,10 +231,33 @@ export const saveOffer = mutation({
   },
 });
 export const saveSettings = mutation({
-  args: { announcement: v.string(), acceptingBookings: v.boolean() },
+  args: {
+    announcement: v.string(),
+    acceptingBookings: v.boolean(),
+    heroTitle: v.optional(v.string()),
+    heroAccent: v.optional(v.string()),
+    heroTail: v.optional(v.string()),
+    heroDescription: v.optional(v.string()),
+    heroMediaId: v.optional(v.id("media")),
+  },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     assertText(args.announcement, "Announcement", 240);
+    for (const [label, text] of [
+      ["Hero title", args.heroTitle],
+      ["Hero accent", args.heroAccent],
+      ["Hero ending", args.heroTail],
+      ["Hero description", args.heroDescription],
+    ] as const)
+      if (text !== undefined)
+        assertText(text, label, label === "Hero description" ? 300 : 80);
+    if (args.heroMediaId) {
+      const media = await ctx.db.get(args.heroMediaId);
+      if (!media || media.kind !== "image" || media.status !== "published")
+        throw new ConvexError(
+          "Choose a published hero image from the Media Library.",
+        );
+    }
     const settings = await ctx.db
       .query("settings")
       .withIndex("by_key", (q) => q.eq("key", "store"))

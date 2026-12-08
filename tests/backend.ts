@@ -8,6 +8,7 @@ import * as bookings from "../convex/bookings";
 import * as provisioning from "../convex/provisioning";
 import * as http from "../convex/http";
 import * as tutorials from "../convex/tutorials";
+import * as media from "../convex/media";
 import { components } from "../convex/_generated/api";
 
 export const backend = defineTestApp({
@@ -21,6 +22,7 @@ export const backend = defineTestApp({
   provisioning,
   http,
   tutorials,
+  media,
 });
 export type Backend = ReturnType<typeof backend.createTest>;
 

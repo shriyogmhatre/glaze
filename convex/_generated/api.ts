@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as bookings from "../bookings.js";
 import type * as catalog from "../catalog.js";
 import type * as http from "../http.js";
+import type * as media from "../media.js";
 import type * as permissions from "../permissions.js";
 import type * as provisioning from "../provisioning.js";
 import type * as tutorials from "../tutorials.js";
@@ -30,6 +31,7 @@ const fullApi: ApiFromModules<{
   bookings: typeof bookings;
   catalog: typeof catalog;
   http: typeof http;
+  media: typeof media;
   permissions: typeof permissions;
   provisioning: typeof provisioning;
   tutorials: typeof tutorials;
